@@ -50,8 +50,12 @@ npm run build
 
 Публикация: https://saterlix.github.io/CuratioPharm-v2/
 
-Workflow `.github/workflows/pages.yml` собирает и публикует frontend при изменении `main` либо ручном запуске. В Settings → Pages источник — GitHub Actions.
+Текущий источник в Settings → Pages: Deploy from a branch → `gh-pages` → `/`. Эта ветка содержит готовую сборку актуального frontend; исходники находятся в `main`.
 
-`npm run build:pages` использует base `/CuratioPharm-v2/`, учитывает его в адресах изображений/карты и создаёт `404.html` для открытия внутренних маршрутов. При переименовании репозитория измените base или задайте `VITE_BASE_URL`.
+Локальная сборка: `npm ci`, `npm test`, `npm run build:pages`. Затем содержимое `dist`, включая `.nojekyll` и `404.html`, публикуется отдельным обычным commit в существующую `gh-pages` с сохранением истории. Исходники, node_modules, backend и секреты в эту ветку не копируются.
 
-GitHub Pages публикует статический frontend. Рабочий кабинет с Go API остаётся на основном тестовом адресе; backend в Pages не размещается.
+`build:pages` использует base `/CuratioPharm-v2/`, учитывает его в адресах изображений/карты и создаёт SPA fallback. При переименовании репозитория измените base или задайте `VITE_BASE_URL`.
+
+Workflow `.github/workflows/pages.yml` оставлен для ручного запуска. На 30.11.2026 пользовательские Actions не стартуют из-за ограничения биллинга аккаунта; штатная публикация готовой ветки Pages работает. После решения биллинга можно выбрать GitHub Actions в Pages и включить push-trigger для main. Сейчас изменения main сами по себе не пересобирают gh-pages.
+
+GitHub Pages публикует только статический frontend. Кабинет с действующим Go API доступен на основном тестовом адресе; backend в Pages не размещается.
