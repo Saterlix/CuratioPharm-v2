@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <script src="%BASE_URL%theme-init.js"></script>
-    <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+    <script src="https://telegram.org/js/telegram-web-app.js" async></script>
     <link rel="icon" type="image/png" href="%BASE_URL%logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
@@ -15,7 +15,8 @@
     <meta name="theme-color" content="#0f766e" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="startup-status" role="status" style="min-height:100vh;display:grid;place-content:center;padding:24px;box-sizing:border-box;background:#f6faf8;color:#163e35;font:16px/1.6 system-ui;text-align:center"><strong style="font-size:28px">CuratioPharm</strong><p>Открываем сайт…</p><noscript>Для просмотра сайта включите JavaScript в настройках браузера.</noscript></div></div>
+    <script src="%BASE_URL%startup-status.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
