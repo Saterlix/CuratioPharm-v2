@@ -1,8 +1,9 @@
+import { publicAsset } from '../utils/publicAsset.js';
 import { useState } from 'react';
 
 export default function ProductImage({ product }) {
     const [failedUrl, setFailedUrl] = useState('');
-    const fallback = '/images/products/placeholder.svg';
+    const fallback = publicAsset('/images/products/placeholder.svg');
     const src = product.imageUrl && product.imageUrl !== failedUrl ? product.imageUrl : fallback;
     return (
         <img

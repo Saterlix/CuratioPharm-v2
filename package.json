@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/road-routes.test.mjs tests/theme-init.test.mjs tests/workspace-actions.test.mjs src/services/publicProducts.test.js"
+    "test": "node --test tests/road-routes.test.mjs tests/theme-init.test.mjs tests/workspace-actions.test.mjs src/services/publicProducts.test.js tests/public-base.test.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

@@ -45,3 +45,13 @@ npm run build
 Основные каталоги: `src/` — интерфейс, `public/` — открытые материалы, `tests/` — регрессионные проверки, `docs/` — заметки по страницам и карте.
 
 Любые `VITE_*` параметры видны браузеру. Пароли, токены Telegram/1С, ключи туннеля и строки подключения к SQL здесь хранить нельзя.
+
+## GitHub Pages
+
+Публикация: https://saterlix.github.io/CuratioPharm-v2/
+
+Workflow `.github/workflows/pages.yml` собирает и публикует frontend при изменении `main` либо ручном запуске. В Settings → Pages источник — GitHub Actions.
+
+`npm run build:pages` использует base `/CuratioPharm-v2/`, учитывает его в адресах изображений/карты и создаёт `404.html` для открытия внутренних маршрутов. При переименовании репозитория измените base или задайте `VITE_BASE_URL`.
+
+GitHub Pages публикует статический frontend. Рабочий кабинет с Go API остаётся на основном тестовом адресе; backend в Pages не размещается.

@@ -1,3 +1,4 @@
+import { publicAsset } from '../utils/publicAsset.js';
 import { useEffect, useState } from 'react';
 import { Copy, Link2, ShieldCheck, Users } from 'lucide-react';
 import { backend } from '../services/backend';
@@ -27,7 +28,7 @@ function TeamPanel({ user, organizationId, admin, refreshKey }) {
         e.preventDefault(); setBusy(true); setError(''); setNotice(''); setLink(null);
         try {
             const d = await backend('/company/invitations' + suffix, { method: 'POST', body: { ...form, branchId: form.branchId || null } });
-            setLink({ url: window.location.origin + '/join#' + d.token, expiresAt: d.expiresAt });
+            setLink({ url: window.location.origin + publicAsset('/join') + '#' + d.token, expiresAt: d.expiresAt });
             setForm({ username: '', role: 'viewer', branchId: '' }); setRevision(v => v + 1);
         } catch (e) { setError(e.message); } finally { setBusy(false); }
     };

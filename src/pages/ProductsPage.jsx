@@ -1,3 +1,4 @@
+import { publicAsset } from '../utils/publicAsset.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pill, Stethoscope, FlaskConical, Leaf, Package, Search, LockKeyhole } from 'lucide-react';
@@ -89,7 +90,7 @@ export default function ProductsPage() {
         <>
             <Navbar />
             <main id="top" ref={pageRef} className={`products-page js${isNatureStyle ? ' products-page--dark' : ''}`}>
-<section className="hero"><div className="wrap hero-grid"><div><div className="eyebrow">CuratioPharm / Продукция</div><h1>Ассортимент<br />для вашей<br /><em>работы.</em></h1><p className="lead">Лекарственные средства, медицинские изделия и аптечный ассортимент для профессионалов здравоохранения.</p><div className="hero-actions"><a className="button" href="#catalog">Посмотреть продукцию <span className="arrow">↓</span></a><a className="login-link" href="#access">Получить доступ ↗</a></div></div><div className="product-hero-photo"><img src="/images/products/hero.jpg" width="1400" height="1000" alt="Тестовая фотография лекарственных препаратов" fetchPriority="high" decoding="async" /><span className="photo-marker">Тестовая фотография</span><div className="product-photo-tag"><div><small>ФАРМАЦЕВТИЧЕСКАЯ ДИСТРИБУЦИЯ</small><strong>Для аптек.<br />Для клиник. Для людей.</strong></div><span className="round-icon">↗</span></div></div></div></section>
+<section className="hero"><div className="wrap hero-grid"><div><div className="eyebrow">CuratioPharm / Продукция</div><h1>Ассортимент<br />для вашей<br /><em>работы.</em></h1><p className="lead">Лекарственные средства, медицинские изделия и аптечный ассортимент для профессионалов здравоохранения.</p><div className="hero-actions"><a className="button" href="#catalog">Посмотреть продукцию <span className="arrow">↓</span></a><a className="login-link" href="#access">Получить доступ ↗</a></div></div><div className="product-hero-photo"><img src={publicAsset('/images/products/hero.jpg')} width="1400" height="1000" alt="Тестовая фотография лекарственных препаратов" fetchPriority="high" decoding="async" /><span className="photo-marker">Тестовая фотография</span><div className="product-photo-tag"><div><small>ФАРМАЦЕВТИЧЕСКАЯ ДИСТРИБУЦИЯ</small><strong>Для аптек.<br />Для клиник. Для людей.</strong></div><span className="round-icon">↗</span></div></div></div></section>
                 <section className="assortment" id="directions">
                     <div className="wrap">
                         <div className="section-head reveal">

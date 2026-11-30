@@ -1,3 +1,4 @@
+import { publicAsset } from '../utils/publicAsset.js';
 import { createElement, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, Building2, PackageCheck, FileCheck2, Handshake, Mail, Phone, X, Copy, Check, MoveRight } from 'lucide-react';
@@ -96,7 +97,7 @@ export default function CooperationPage() {
                     <div className="cp-hero-caption"><span className="cp-live-dot" /> Аптеки. Клиники. Производители.</div>
                 </div>
                 <div className="cp-hero-photo">
-                    <img src="/images/cooperation/team.jpg" width="1200" height="900" fetchPriority="high" decoding="async" alt="Обсуждение проекта в команде — тестовая фотография" />
+                    <img src={publicAsset('/images/cooperation/team.jpg')} width="1200" height="900" fetchPriority="high" decoding="async" alt="Обсуждение проекта в команде — тестовая фотография" />
                     <span className="cp-photo-marker">Тестовая фотография</span>
                     <div className="cp-photo-caption"><span>ОБЩЕЕ ДЕЛО — ОБЩИЙ РЕЗУЛЬТАТ</span><strong>От первого контакта.<br />До долгого сотрудничества.</strong></div>
                     <span className="cp-photo-seal" aria-hidden="true"><Handshake size={25} strokeWidth={1.2} /></span>

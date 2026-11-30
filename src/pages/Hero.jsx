@@ -1,3 +1,4 @@
+import { publicAsset } from '../utils/publicAsset.js';
 import React, { useEffect, useRef } from 'react';
 import { ArrowRight, PlayCircle, Snowflake, ShieldCheck, Clock, CalendarCheck, Pill, MapPin, Users } from 'lucide-react';
 import './Hero.css';
@@ -119,11 +120,11 @@ const Hero = () => {
                         </p>
 
                         <div className="hero-cta-group">
-                            <a href="/cooperation" className="btn-primary-new">
+                            <a href={publicAsset('/cooperation')} className="btn-primary-new">
                                 Стать партнёром
                                 <ArrowRight size={18} />
                             </a>
-                            <a href="/about" className="btn-secondary-new">
+                            <a href={publicAsset('/about')} className="btn-secondary-new">
                                 <PlayCircle size={18} />
                                 О компании
                             </a>

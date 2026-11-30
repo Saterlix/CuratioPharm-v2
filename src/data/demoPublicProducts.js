@@ -1,3 +1,4 @@
+import { publicAsset } from '../utils/publicAsset.js';
 // Preview data only. Real products are supplied by the public catalogue source.
 export const publicProductCategories = [
   {
@@ -34,7 +35,7 @@ export const demoPublicProducts = [
     "short": "AMOX",
     "kind": "box",
     "categoryId": "med",
-    "imageUrl": "/images/products/demo/amox.svg",
+    "imageUrl": publicAsset('/images/products/demo/amox.svg'),
     "manufacturer": ""
   },
   {
@@ -48,7 +49,7 @@ export const demoPublicProducts = [
     "short": "VITAMIN C",
     "kind": "bottle",
     "categoryId": "vit",
-    "imageUrl": "/images/products/demo/vitc.svg",
+    "imageUrl": publicAsset('/images/products/demo/vitc.svg'),
     "manufacturer": ""
   },
   {
@@ -62,7 +63,7 @@ export const demoPublicProducts = [
     "short": "OMEP",
     "kind": "box",
     "categoryId": "med",
-    "imageUrl": "/images/products/demo/omep.svg",
+    "imageUrl": publicAsset('/images/products/demo/omep.svg'),
     "manufacturer": ""
   },
   {
@@ -76,7 +77,7 @@ export const demoPublicProducts = [
     "short": "LORAT",
     "kind": "box",
     "categoryId": "med",
-    "imageUrl": "/images/products/demo/lorat.svg",
+    "imageUrl": publicAsset('/images/products/demo/lorat.svg'),
     "manufacturer": ""
   },
   {
@@ -90,7 +91,7 @@ export const demoPublicProducts = [
     "short": "MEDICAL",
     "kind": "box",
     "categoryId": "device",
-    "imageUrl": "/images/products/demo/band.svg",
+    "imageUrl": publicAsset('/images/products/demo/band.svg'),
     "manufacturer": ""
   },
   {
@@ -104,7 +105,7 @@ export const demoPublicProducts = [
     "short": "DERMA",
     "kind": "bottle",
     "categoryId": "care",
-    "imageUrl": "/images/products/demo/care.svg",
+    "imageUrl": publicAsset('/images/products/demo/care.svg'),
     "manufacturer": ""
   }
 ];

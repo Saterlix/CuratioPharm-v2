@@ -1,3 +1,4 @@
+import { publicAsset } from '../utils/publicAsset.js';
 import { Map as LibreMap, Marker, ScaleControl, NavigationControl, setWorkerUrl, setWorkerCount } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -6,7 +7,7 @@ import { mapCities, countryBounds } from '../data/mapGeography';
 setWorkerUrl(workerUrl);
 setWorkerCount(2);
 let boundaryPromise;
-const boundary = () => boundaryPromise ||= fetch('/maps/uzbekistan.geojson').then(response => {
+const boundary = () => boundaryPromise ||= fetch(publicAsset('/maps/uzbekistan.geojson')).then(response => {
     if (!response.ok) throw new Error('boundary_unavailable');
     return response.json();
 }).catch(error => { boundaryPromise = null; throw error; });
@@ -49,7 +50,7 @@ function style(country, roads, dark) {
 }
 
 export async function createTerrainMap({ container, dark, reduced, onSelect, onReady, onFailure, onTerrainFailure, onTerrainChange, onViewChange, onResetChange, onRouteChange }) {
-    const [country, roads] = await Promise.all([boundary(), fetch('/maps/uzbekistan-road-routes.geojson').then(response => { if (!response.ok) throw new Error('roads_unavailable'); return response.json(); })]);
+    const [country, roads] = await Promise.all([boundary(), fetch(publicAsset('/maps/uzbekistan-road-routes.geojson')).then(response => { if (!response.ok) throw new Error('roads_unavailable'); return response.json(); })]);
     if (!container.isConnected) return null;
     const map = new LibreMap({
         container, style: style(country, roads, dark), center: [64.7,41.3], zoom: 4.7, pitch: 40, bearing: 0,

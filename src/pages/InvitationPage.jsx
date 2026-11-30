@@ -1,3 +1,4 @@
+import { publicAsset } from '../utils/publicAsset.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, ShieldCheck } from 'lucide-react';
@@ -30,7 +31,7 @@ export default function InvitationPage() {
             if (user) {
                 const d = await backend('/account/invitations/accept', { method: 'POST', body: { token } });
                 await backend('/account/membership', { method: 'POST', body: { membershipId: d.membershipId } });
-                window.location.assign('/cabinet');
+                window.location.assign(publicAsset('/cabinet'));
             } else if (existing) {
                 const result = await login(invitation.username, password);
                 if (!result.success) throw new Error(result.error);
@@ -39,8 +40,8 @@ export default function InvitationPage() {
                 await backend('/auth/invitations/register', { method: 'POST', body: { token, fullName, password } });
                 const result = await login(invitation.username, password);
                 setPassword('');
-                if (!result.success) { window.location.assign('/login'); return; }
-                window.location.assign('/cabinet');
+                if (!result.success) { window.location.assign(publicAsset('/login')); return; }
+                window.location.assign(publicAsset('/cabinet'));
             }
         } catch (e) { setError(e.message); } finally { setBusy(false); }
     };
