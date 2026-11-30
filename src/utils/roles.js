@@ -41,16 +41,9 @@ export const canManageSupportSettingsRole = (role) =>
 
 export const getRoleLabel = (role) => ROLE_LABELS[role] || ROLE_LABELS[normalizeRole(role)] || 'Клиент';
 
-export const getRoleHome = (role) => {
-    const normalized = normalizeRole(role);
-    if (normalized === 'developer') return '/cp-developer-panel';
-    if (normalized === 'admin' || normalized === 'ai') return '/cp-admin-panel';
-    if (normalized === 'support') return '/cp-support-panel';
-    if (normalized === 'manager' || normalized === 'operator') return '/cp-manager-panel';
-    return '/cabinet';
-};
+export const getRoleHome = role => ['admin', 'operator', 'support'].includes(role) ? '/admin' : '/cabinet';
 
-export const canViewPasswords = (role) => normalizeRole(role) === 'developer';
+export const canViewPasswords = () => false;
 export const canManageEvents = (role) => ['developer'].includes(normalizeRole(role));
 export const canViewKanban = (role) => ['developer'].includes(normalizeRole(role));
 export const canViewSystemInfo = (role) => ['developer'].includes(normalizeRole(role));

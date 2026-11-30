@@ -1,0 +1,13 @@
+UPDATE 2026-11-24: The parcel has been removed at the owner's request. Its source and image are retained in backups/before-inline-map-controls-20261124.zip. The following parcel documentation is historical. Road data remains active.
+
+Map road assets — 2026-11-24
+
+Road geometry: public/maps/uzbekistan-road-routes.geojson
+Five illustrative routes, fetched once from the OSRM route service with overview=full, geometries=geojson, steps=false and alternatives=false. Road data is based on OpenStreetMap (ODbL attribution is visible on the map card). These are development examples, not verified truck routes, promises of delivery time, or actual order tracking. The live site serves the saved GeoJSON and makes no runtime requests to OSRM. Actual logistics routes may differ.
+Documentation: https://project-osrm.org/docs/v26.5.0/http
+
+Parcel asset: public/images/maps/courier-parcel.png
+Built-in ImageGen, transparent PNG. Original retained under the Codex generated_images directory. Used without a background and scaled by CSS; no source photograph or personal label data.
+Prompt: Product-mockup: one isolated realistic courier parcel on a transparent background, three-quarter view from above. Tan corrugated cardboard with fine paper grain, folded edges, beige packing tape, white shipping label with abstract barcodes and no personal information, narrow emerald sealing stripe. Soft upper-left studio lighting and transparent contact shadow. Readable at small size; no scenery, podium, extra packages, arrows, text or watermark; not cartoon or low-poly.
+
+Motion follows cumulative geographic distance along the saved road polyline. Paused offscreen and in hidden tabs. Reduced-motion users see a stationary package at the destination. The animation is explicitly identified as a demonstration.

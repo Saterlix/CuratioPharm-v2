@@ -1,341 +1,40 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, LoaderCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Lock, LogIn, Mail, Loader2, KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
+import { usePageStyle } from '../context/PageStyleContext';
 import { getRoleHome } from '../utils/roles';
 import Navbar from './Navbar';
-import './LoginPage.css';
+import './AccessPages.css';
 
-const LoginPage = () => {
-    const [activeTab, setActiveTab] = useState('password'); // 'password' or 'otp'
-    const [login, setLogin] = useState('');
-    const [password, setPassword] = useState('');
-    const [otpCode, setOtpCode] = useState('');
-    
-    // Change password fields
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const [changeSuccess, setChangeSuccess] = useState(false);
-
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-
-    const { 
-        login: loginUser, 
-        loginOtp, 
-        changePassword, 
-        mustChangePassword, 
-        isAuthenticated, 
-        loading: authLoading,
-        user
-    } = useAuth();
-    
+export default function LoginPage() {
+    const { user, loading: checking, login } = useAuth();
+    const { isNatureStyle } = usePageStyle();
     const navigate = useNavigate();
-
-    // If logged in and password change not required, redirect to cabinet
-    React.useEffect(() => {
-        if (isAuthenticated && !mustChangePassword) {
-            navigate(getRoleHome(user?.role));
-        }
-    }, [isAuthenticated, mustChangePassword, navigate, user?.role]);
-
-    const handlePasswordLogin = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
-
-        const result = await loginUser(login, password);
-
-        if (result.success) {
-            if (result.must_change_password) {
-                // Form will automatically show password change UI
-            } else {
-                navigate(getRoleHome(result.user?.role));
-            }
-        } else {
-            setError(result.error || 'Неверный логин или пароль');
-        }
-
-        setLoading(false);
+    const [identifier, setIdentifier] = useState('');
+    const [password, setPassword] = useState('');
+    const [visible, setVisible] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    useEffect(() => { if (user) navigate(getRoleHome(user.role), { replace: true }); }, [user, navigate]);
+    const submit = async event => {
+        event.preventDefault(); setBusy(true); setError('');
+        const result = await login(identifier.trim(), password);
+        if (!result.success) setError(result.error);
+        setBusy(false);
     };
-
-    const handleOtpLogin = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
-
-        const result = await loginOtp(otpCode.trim());
-
-        if (result.success) {
-            // OTP login always requires password change
-        } else {
-            setError(result.error || 'Недействительный или просроченный OTP код');
-        }
-
-        setLoading(false);
-    };
-
-    const handleChangePassword = async (e) => {
-        e.preventDefault();
-        setError('');
-
-        if (newPassword.length < 6) {
-            setError('Пароль должен содержать минимум 6 символов');
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            setError('Пароли не совпадают');
-            return;
-        }
-
-        setLoading(true);
-        const result = await changePassword(newPassword);
-
-        if (result.success) {
-            setChangeSuccess(true);
-            setTimeout(() => {
-                navigate(getRoleHome(user?.role));
-            }, 1500);
-        } else {
-            setError(result.error || 'Не удалось изменить пароль');
-        }
-        setLoading(false);
-    };
-
-    if (authLoading) {
-        return (
-            <>
-                <Navbar />
-                <main className="page-content">
-                    <section className="login-section">
-                        <div className="login-container">
-                            <div className="login-card">
-                                <div className="login-loading">
-                                    <Loader2 size={48} className="spin" />
-                                    <p>Загрузка...</p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </main>
-            </>
-        );
-    }
-
-    // Force Password Change Screen
-    if (mustChangePassword) {
-        return (
-            <>
-                <Navbar />
-                <main className="page-content">
-                    <section className="login-section">
-                        <div className="login-container">
-                            <div className="login-card password-change-card">
-                                <div className="login-header">
-                                    <div className="login-icon otp-glow">
-                                        <KeyRound size={32} />
-                                    </div>
-                                    <h1>Смена пароля</h1>
-                                    <p>Для безопасности необходимо установить новый постоянный пароль</p>
-                                </div>
-
-                                {changeSuccess ? (
-                                    <div className="password-change-success">
-                                        <ShieldCheck size={48} className="success-icon" />
-                                        <h3>Пароль успешно изменён!</h3>
-                                        <p>Перенаправление в личный кабинет...</p>
-                                    </div>
-                                ) : (
-                                    <form onSubmit={handleChangePassword} className="login-form">
-                                        {error && <div className="login-error">{error}</div>}
-
-                                        <div className="login-field">
-                                            <label>
-                                                <Lock size={18} />
-                                                Новый пароль
-                                            </label>
-                                            <input
-                                                type="password"
-                                                value={newPassword}
-                                                onChange={(e) => setNewPassword(e.target.value)}
-                                                placeholder="Минимум 6 символов"
-                                                required
-                                                disabled={loading}
-                                            />
-                                        </div>
-
-                                        <div className="login-field">
-                                            <label>
-                                                <Lock size={18} />
-                                                Подтвердите пароль
-                                            </label>
-                                            <input
-                                                type="password"
-                                                value={confirmPassword}
-                                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                                placeholder="Повторите ввод пароля"
-                                                required
-                                                disabled={loading}
-                                            />
-                                        </div>
-
-                                        <button type="submit" className="login-button" disabled={loading}>
-                                            {loading ? (
-                                                <>
-                                                    <Loader2 size={20} className="spin" />
-                                                    Сохранение...
-                                                </>
-                                            ) : (
-                                                'Установить пароль'
-                                            )}
-                                        </button>
-                                    </form>
-                                )}
-                            </div>
-                        </div>
-                    </section>
-                </main>
-            </>
-        );
-    }
-
-    return (
-        <>
-            <Navbar />
-            <main className="page-content">
-                <section className="login-section">
-                    <div className="login-container">
-                        <div className="login-card">
-                            <div className="login-header">
-                                <div className="login-icon">
-                                    <Lock size={32} />
-                                </div>
-                                <h1>Личный кабинет</h1>
-                                <p>Выберите способ авторизации</p>
-                            </div>
-
-                            <div className="login-tabs">
-                                <button 
-                                    className={`login-tab ${activeTab === 'password' ? 'active' : ''}`}
-                                    onClick={() => { setActiveTab('password'); setError(''); }}
-                                    disabled={loading}
-                                >
-                                    Пароль
-                                </button>
-                                <button 
-                                    className={`login-tab ${activeTab === 'otp' ? 'active' : ''}`}
-                                    onClick={() => { setActiveTab('otp'); setError(''); }}
-                                    disabled={loading}
-                                >
-                                    Код доступа (OTP)
-                                </button>
-                            </div>
-
-                            {activeTab === 'password' ? (
-                                <form onSubmit={handlePasswordLogin} className="login-form">
-                                    {error && <div className="login-error">{error}</div>}
-
-                                    <div className="login-field">
-                                        <label>
-                                            <Mail size={18} />
-                                            Логин / Email
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={login}
-                                            onChange={(e) => setLogin(e.target.value)}
-                                            placeholder="demo@apteka.uz"
-                                            required
-                                            disabled={loading}
-                                        />
-                                    </div>
-
-                                    <div className="login-field">
-                                        <label>
-                                            <Lock size={18} />
-                                            Пароль
-                                        </label>
-                                        <input
-                                            type="password"
-                                            value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                            placeholder="Введите пароль"
-                                            required
-                                            disabled={loading}
-                                        />
-                                    </div>
-
-                                    <button type="submit" className="login-button" disabled={loading}>
-                                        {loading ? (
-                                            <>
-                                                <Loader2 size={20} className="spin" />
-                                                Вход...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <LogIn size={20} />
-                                                Войти
-                                            </>
-                                        )}
-                                    </button>
-
-                                    <div className="login-help">
-                                        <Link to="/register" className="register-link">
-                                            <UserPlus size={16} />
-                                            Нет аккаунта? Зарегистрироваться
-                                        </Link>
-                                    </div>
-                                </form>
-                            ) : (
-                                <form onSubmit={handleOtpLogin} className="login-form">
-                                    {error && <div className="login-error">{error}</div>}
-
-                                    <div className="login-field">
-                                        <label>
-                                            <KeyRound size={18} />
-                                            Одноразовый код (OTP)
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={otpCode}
-                                            onChange={(e) => setOtpCode(e.target.value)}
-                                            placeholder="Введите 8-значный код"
-                                            required
-                                            maxLength={8}
-                                            disabled={loading}
-                                            style={{ letterSpacing: '0.15em', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold' }}
-                                        />
-                                    </div>
-
-                                    <button type="submit" className="login-button" disabled={loading}>
-                                        {loading ? (
-                                            <>
-                                                <Loader2 size={20} className="spin" />
-                                                Проверка кода...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <LogIn size={20} />
-                                                Войти по коду
-                                            </>
-                                        )}
-                                    </button>
-
-                                    <div className="login-help">
-                                        <p>Что такое вход по OTP?</p>
-                                        <div className="contact-support">
-                                            <p>Администратор может сгенерировать временный одноразовый код для вашего аккаунта.</p>
-                                        </div>
-                                    </div>
-                                </form>
-                            )}
-                        </div>
-                    </div>
-                </section>
-            </main>
-        </>
-    );
-};
-
-export default LoginPage;
+    return <><Navbar /><main className={'access-page' + (isNatureStyle ? ' access-page--dark' : '')}>
+        <div className="access-wrap"><div className="access-intro"><span className="access-kicker">CURATIOPHARM / ЛИЧНЫЙ КАБИНЕТ</span><h1>Ваша работа.<br /><em>Ваше пространство.</em></h1><p>Вход для партнёров и сотрудников CuratioPharm. Доступ к данным определяется вашей ролью и организацией.</p><div className="access-note"><LockKeyhole size={20} strokeWidth={1.3} /><span>Личные данные и доступ<br />подтверждаются на сервере.</span></div><Link to="/contacts">Помощь со входом <ArrowRight size={15} /></Link></div>
+            <div className="access-card"><div className="access-card-top"><span>Curatio<span>Pharm</span></span><LockKeyhole size={20} /></div><h2>Рады видеть вас.</h2><p className="access-subtitle">Войдите с логином или email и паролем.</p>
+                {checking ? <p role="status">Проверяем сессию…</p> : <form onSubmit={submit}>
+                    <div className="access-field"><label htmlFor="login-identifier">Логин или email</label><input id="login-identifier" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength="254" required value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="Ваш логин или email" disabled={busy} /></div>
+                    <div className="access-field"><label htmlFor="login-password">Пароль</label><div className="access-password"><input id="login-password" type={visible ? 'text' : 'password'} autoComplete="current-password" maxLength="128" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Ваш пароль" disabled={busy} /><button type="button" aria-label={visible ? 'Скрыть пароль' : 'Показать пароль'} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>
+                    {error && <p role="alert" className="access-error">{error}</p>}
+                    <button className="access-button" disabled={busy} type="submit">{busy ? <><LoaderCircle size={17} className="access-spin" /> Входим…</> : <>Войти <ArrowRight size={17} /></>}</button>
+                </form>}
+                <div className="access-card-footer"><span>Новая организация?</span><Link to="/register">Заявка на доступ <ArrowRight size={14} /></Link></div>
+                <p className="access-help">Доступ организации открывается после проверки заявки. Если вы забыли пароль, свяжитесь с отделом продаж.</p>
+            </div>
+        </div>
+    </main></>;
+}

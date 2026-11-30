@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useLayoutEffect, useEffect, useCallback } from 'react';
 
 const ThemeContext = createContext();
 
@@ -35,25 +35,36 @@ export const useTheme = () => {
 };
 
 export const ThemeProvider = ({ children }) => {
-    const [theme, setTheme] = useState(() => {
-        const savedTheme = localStorage.getItem('curatio-theme');
-        return themes[savedTheme] ? savedTheme : 'default';
-    });
+    const [theme, updateTheme] = useState(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    const isDark = theme === 'dark';
+
+    useLayoutEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.pageStyle = isDark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        document.body.dataset.theme = theme;
+        try {
+            localStorage.setItem('curatio-color-mode', isDark ? 'dark' : 'light');
+            localStorage.setItem('curatio-theme', theme);
+            localStorage.setItem('cp-page-style', isDark ? 'nature' : 'classic');
+        } catch (_) { /* Theme still works when persistence is blocked. */ }
+    }, [theme, isDark]);
 
     useEffect(() => {
-        document.documentElement.setAttribute('data-theme', theme);
-        document.body.setAttribute('data-theme', theme);
-        localStorage.setItem('curatio-theme', theme);
-    }, [theme]);
+        const sync = event => {
+            if (event.key === 'curatio-color-mode' && ['dark', 'light'].includes(event.newValue)) updateTheme(event.newValue);
+        };
+        window.addEventListener('storage', sync);
+        return () => window.removeEventListener('storage', sync);
+    }, []);
 
-    const changeTheme = (newTheme) => {
-        if (themes[newTheme]) {
-            setTheme(newTheme);
-        }
-    };
+    const changeTheme = useCallback(newTheme => {
+        if (themes[newTheme]) updateTheme(newTheme === 'default' ? 'light' : newTheme);
+    }, []);
+    const toggleTheme = useCallback(() => updateTheme(current => current === 'dark' ? 'light' : 'dark'), []);
 
     return (
-        <ThemeContext.Provider value={{ theme, setTheme: changeTheme, themes }}>
+        <ThemeContext.Provider value={{ theme, isDark, toggleTheme, setTheme: changeTheme, themes }}>
             {children}
         </ThemeContext.Provider>
     );

@@ -111,6 +111,7 @@ const ProductCatalogPage = () => {
                 <main className="page-content">
                     <section className="page-header">
                         <div className="container">
+                <span className="page-header-brand">Curatio<span>Pharm</span><i aria-hidden="true" /></span>
                             <h1>Продукция</h1>
                             <p>Широкий ассортимент товаров медицинского назначения</p>
                         </div>

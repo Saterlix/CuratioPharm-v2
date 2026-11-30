@@ -1,0 +1,129 @@
+/* Shared visual language. Keep page layouts and their data contracts local. */
+:root {
+    --font-body: 'Manrope Variable', sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --focus-ring: #14966f;
+    font-family: var(--font-body);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    scrollbar-width: thin;
+    scrollbar-color: #6c9d85 #edf4ef;
+}
+body, button, input, textarea, select { font-family: var(--font-body); }
+body { background: var(--bg-main) !important; color: var(--text-primary) !important; }
+html[data-page-style=dark] body { background: #0c251e; }
+::selection { background: #b1dfc8; color: #153f35; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; }
+:root body { scrollbar-width: thin; }
+:root::-webkit-scrollbar, :root body::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
+:root::-webkit-scrollbar-thumb, :root *::-webkit-scrollbar-thumb { background: #6c9d85; border: 1px solid transparent; border-radius: 9px; background-clip: padding-box; }
+:root::-webkit-scrollbar-track, :root *::-webkit-scrollbar-track { background: #edf4ef; }
+html[data-page-style=dark] { scrollbar-color: #48765e #102e23; }
+html[data-page-style=dark]::-webkit-scrollbar-track { background: #102e23; }
+.skip-content { position: fixed; left: 20px; top: -90px; padding: 14px 20px; border-radius: 6px; background: #fff; color: #134c37; z-index: 20000; font-size: .875rem; }
+.skip-content:focus { top: 12px; }
+
+/* The older pages specify several fallback fonts. One local Cyrillic family
+   now supplies both themes without third-party font requests. */
+:is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page,.access-page) {
+    font-family: var(--font-body) !important;
+    -webkit-font-smoothing: antialiased;
+}
+.page-wrapper :is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page,.access-page) :is(h1,h2) {
+    font-family: var(--font-display) !important;
+    font-weight: 500;
+    text-wrap: balance;
+}
+:is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page,.access-page) :is(p, .lead, .cp-lead, .ct-lead) {
+    font-size: 1rem;
+    line-height: 1.85;
+}
+:is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page) :is(.eyebrow,.cp-eyebrow,.ct-eyebrow) {
+    font-size: .75rem;
+    letter-spacing: .12em;
+    line-height: 1.7;
+}
+:is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page) :is(.button,.cp-button,.ct-button) {
+    font-family: var(--font-body);
+    font-size: .875rem;
+    line-height: 1.5;
+    min-height: 52px;
+    border-radius: 7px;
+    transition: background-color .4s, border-color .4s, box-shadow .4s, transform .4s var(--ease-out);
+}
+:is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page) :is(.button,.cp-button,.ct-button):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px #063c2610;
+}
+:is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page) :is(.reveal,.cp-reveal,.ct-reveal) {
+    transition: opacity .8s var(--ease-out), transform .8s var(--ease-out), border-color .4s, box-shadow .4s;
+}
+:is(.about-page,.products-page,.delivery-page) :is(.hero-photo,.operations-photo,.cold-photo) img,
+.cooperation-page .cp-hero-photo img {
+    transition: transform 1.1s var(--ease-out), filter .8s;
+}
+@media (hover:hover) {
+    :is(.about-page,.products-page,.delivery-page) :is(.hero-photo,.operations-photo,.cold-photo):hover img,
+    .cooperation-page .cp-hero-photo:hover img { transform: scale(1.025); }
+}
+.about-page .stat-sub,.about-page .stat-label,.about-page .principle p,
+.products-page :is(.product-card p,.direction-card p),
+.delivery-page :is(.quality-item p,.step p),
+.cooperation-page .cp-tab-label small { font-size: .875rem; line-height: 1.8; }
+.access-page :is(label,.workspace-details>div,.workspace-empty,.access-card-footer,.workspace-panel>p) { font-size: .875rem; }
+.access-page :is(input,textarea,select) { font-size: 1rem; min-height: 48px; }
+.access-page .access-note { font-size: .8125rem; line-height: 1.8; }
+.access-page .access-card { border-radius: 14px; box-shadow: 0 16px 50px #123c2c08; }
+.access-page .workspace-panel { border-radius: 12px; }
+.access-page .workspace-tabs>button { font-size: .8125rem; padding: 12px 18px; }
+.access-page table { font-size: .875rem; }
+.access-page th { font-size: .75rem; }
+.access-page td small { font-size: .75rem; }
+.products-page .product-card { transition: transform .5s var(--ease-out), box-shadow .5s, border-color .4s; }
+.products-page .product-card:hover { transform: translateY(-4px); box-shadow: 0 16px 35px #174b3510; }
+@supports (interpolate-size: allow-keywords) {
+    :is(.about-page,.delivery-page) details { interpolate-size: allow-keywords; }
+    :is(.about-page,.delivery-page) details::details-content { block-size: 0; overflow: clip; transition: block-size .45s var(--ease-out), content-visibility .45s; transition-behavior: allow-discrete; }
+    :is(.about-page,.delivery-page) details[open]::details-content { block-size: auto; }
+}
+dialog[open] { animation: dialog-arrive .35s var(--ease-out) both; }
+dialog::backdrop { background: #052a22a1; backdrop-filter: blur(4px); }
+@keyframes dialog-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.route-loading { min-height: 80vh; display: grid; place-items: center; color: var(--text-secondary); background: var(--bg-main); font-size: .875rem; }
+.route-loading span::before { content: ''; display: block; height: 2px; width: 100%; margin-bottom: 18px; background: linear-gradient(90deg,#d4e5da,#15916d,#d4e5da); background-size: 200% 100%; animation: loading-sheen 1.3s ease-in-out infinite; }
+@keyframes loading-sheen { to { background-position: -200% 0; } }
+.route-error>div { width: min(560px, calc(100% - 48px)); padding: 100px 0 60px; }
+.route-error h1 { font-family: var(--font-display); font-size: 44px; line-height: 1.1; font-weight: 500; margin: 25px 0 20px; }
+.route-error p { line-height: 1.8; margin-bottom: 25px; }
+.route-error button { border: 0; border-radius: 6px; padding: 15px 22px; color: #fff; background: #0c8768; cursor: pointer; }
+.route-error a { display: inline-block; margin-left: 25px; color: #22694d; }
+@media(max-width:760px) {
+    :is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page) :is(.hero .lead,.cp-hero-copy>p,.ct-hero-copy>p) { font-size: .9375rem; }
+    :is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page) :is(.eyebrow,.cp-eyebrow,.ct-eyebrow) { font-size: .6875rem; }
+    .access-page :is(label,.workspace-details>div,.workspace-empty) { font-size: .8125rem; }
+
+}
+@media(prefers-reduced-motion:reduce) {
+    :root { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    :is(.about-page,.products-page,.delivery-page,.cooperation-page,.contacts-page) :is(.reveal,.cp-reveal,.ct-reveal) { opacity: 1 !important; transform: none !important; }
+}
+
+/* One color mode for navigation, forms, and public pages. */
+html[data-theme=light] { color-scheme: light; }
+html[data-theme=dark] { color-scheme: dark; }
+html[data-theme=dark],body[data-theme=dark] { --bg-main:#0c251e; --bg-alt:#102d24; --bg-card:#16372c; --bg-input:#1b3c30; --surface-page:#0c251e; --surface-panel:#16372c; --surface-panel-muted:#112f26; --surface-raised:#1b3c30; --text-primary:#edf5f0; --text-heading:#edf5f0; --text-secondary:#adc4b7; --text-muted:#94ad9e; --border:#315343; --border-hover:#4e7a63; }
+.landing { background:var(--lp-paper)!important; }
+.hero-section-new { font-family:var(--font-body); }
+.hero-section-new :is(h1,h4,p) { color:inherit; }
+.hero-section-new .hero-title { font-family:var(--font-display); }
+html[data-page-style=dark] .hero-section-new .hero-bg-base { background:linear-gradient(170deg,#06251918,#06251965); }
+@media(prefers-reduced-motion:reduce) { .hero-section-new *,.hero-section-new *::before,.hero-section-new *::after { animation:none!important; transition:none!important; } }
+
+/* Hide scrollbar chrome while preserving native scrolling and keyboard access. */
+html,body,* { scrollbar-width:none!important; -ms-overflow-style:none; }
+*::-webkit-scrollbar { display:none!important; width:0!important; height:0!important; }

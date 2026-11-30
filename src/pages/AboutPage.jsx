@@ -1,303 +1,43 @@
-import React from 'react';
-import {
-    Building2, Target, Award, Users, History, Trophy,
-    Briefcase, GraduationCap, Heart, TrendingUp, Globe,
-    Handshake, Calendar
-} from 'lucide-react';
+import { publicAsset } from '../utils/publicAsset.js';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
+import AboutMap from './AboutMap';
 import { usePageStyle } from '../context/PageStyleContext';
-import './pages-dark.css';
+import './AboutPage.css';
 
-/* ─── Nature (dark) version ─────────────────────────────────── */
-const AboutNature = () => (
-    <div className="dark-page">
-        <div className="dp-blob dp-blob-1" />
-        <div className="dp-blob dp-blob-2" />
-
-        {/* Header */}
-        <div className="dp-header">
-            <div className="dp-header-tag"><span className="dot" />О компании</div>
-            <h1>CuratioPharm — <em>это мы</em></h1>
-            <p>Ведущий дистрибьютор фармацевтической продукции в Республике Узбекистан</p>
-        </div>
-
-        {/* Who we are */}
-        <section className="dp-section">
-            <div className="dp-container">
-                <div className="dp-grid-2" style={{ alignItems: 'start', gap: '48px' }}>
-                    <div>
-                        <div className="dp-tag">Кто мы</div>
-                        <h2 className="dp-section-title" style={{ textAlign: 'left', marginBottom: 20 }}>
-                            Институциональный дистрибьютор
-                        </h2>
-                        <p style={{ color: '#94a3b8', lineHeight: 1.8, marginBottom: 16 }}>
-                            <strong style={{ color: '#e2e8f0' }}>МЧХЖ «Curatio Pharm»</strong> — институциональный
-                            импортер и ведущий дистрибьютор фармацевтической продукции в Республике Узбекистан.
-                            С годовым оборотом, превышающим <strong style={{ color: '#6ee7b7' }}>$34,8 млн</strong>,
-                            мы являемся фундаментальным связующим звеном между глобальными производителями и
-                            системой здравоохранения страны.
-                        </p>
-                        <p style={{ color: '#94a3b8', lineHeight: 1.8 }}>
-                            Компания оперирует в строгом соответствии с международными стандартами качества
-                            <strong style={{ color: '#e2e8f0' }}> GDP (Good Distribution Practice)</strong>. Мы
-                            тесно сотрудничаем с международными партнерами, включая
-                            <strong style={{ color: '#e2e8f0' }}> Delfield Marketing Limited</strong>.
-                        </p>
-                    </div>
-                    <div className="dp-grid-2" style={{ gap: 16 }}>
-                        {[
-                            { icon: <History size={24} />, num: '$34.8M+', label: 'Годовой оборот' },
-                            { icon: <Users size={24} />, num: '1200+', label: 'Клиентов' },
-                            { icon: <Trophy size={24} />, num: 'GDP', label: 'Стандарт' },
-                            { icon: <Calendar size={24} />, num: '15+', label: 'Лет на рынке' },
-                        ].map((s, i) => (
-                            <div key={i} className="dp-glass-card" style={{ padding: 24, textAlign: 'center' }}>
-                                <div className="dp-icon" style={{ margin: '0 auto 12px' }}>{s.icon}</div>
-                                <div className="dp-stat-num" style={{ fontSize: '1.8rem' }}>{s.num}</div>
-                                <div className="dp-stat-label">{s.label}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {/* History */}
-        <section className="dp-section dp-section-alt">
-            <div className="dp-container">
-                <div className="dp-tag" style={{ margin: '0 auto 8px', display: 'flex', width: 'fit-content' }}>История</div>
-                <h2 className="dp-section-title">Путь развития</h2>
-                <p className="dp-section-subtitle">Как CuratioPharm стал лидером рынка</p>
-                <div className="dp-timeline">
-                    {[
-                        { year: '2008', title: 'Основание компании', text: 'Группа специалистов основала компанию. Начали работу с небольшого склада и штатом из 5 человек.' },
-                        { year: '2012', title: 'Расширение географии', text: 'Открытие филиалов в ключевых регионах. Расширение склада до 2 000 кв.м.' },
-                        { year: '2016', title: 'Сертификация GDP', text: 'Получение сертификата надлежащей дистрибьюторской практики и внедрение системы контроля качества.' },
-                        { year: '2020', title: 'Цифровая трансформация', text: 'Запуск IT-инфраструктуры, личного кабинета и системы автоматизации заказов.' },
-                        { year: 'Сегодня', title: 'Лидер отрасли', text: 'Более 5 000 наименований, 1 200+ клиентов, доставка в 7+ регионов Узбекистана.' },
-                    ].map((item, i) => (
-                        <div key={i} className="dp-timeline-item">
-                            <div className="dp-timeline-year"><Calendar size={14} /> {item.year}</div>
-                            <div className="dp-timeline-title">{item.title}</div>
-                            <div className="dp-timeline-text">{item.text}</div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        {/* Team */}
-        <section className="dp-section">
-            <div className="dp-container">
-                <div className="dp-tag" style={{ margin: '0 auto 8px', display: 'flex', width: 'fit-content' }}>Команда</div>
-                <h2 className="dp-section-title">Наша команда</h2>
-                <p className="dp-section-subtitle">Профессионалы, на которых можно положиться</p>
-                <div className="dp-grid-4" style={{ marginBottom: 40 }}>
-                    {[
-                        { num: '85+', label: 'Сотрудников', desc: 'Профессиональная команда' },
-                        { num: '12', label: 'Менеджеров', desc: 'Персональный подход' },
-                        { num: '25', label: 'Водителей', desc: 'Собственный автопарк' },
-                        { num: '8', label: 'Провизоров', desc: 'Контроль качества' },
-                    ].map((s, i) => (
-                        <div key={i} className="dp-glass-card" style={{ textAlign: 'center' }}>
-                            <div className="dp-stat-num">{s.num}</div>
-                            <div style={{ color: '#fff', fontWeight: 700, marginBottom: 6, fontSize: '0.9rem' }}>{s.label}</div>
-                            <div className="dp-stat-label">{s.desc}</div>
-                        </div>
-                    ))}
-                </div>
-                <div className="dp-grid-3">
-                    {[
-                        { icon: <Briefcase size={24} />, title: 'Отдел продаж', text: 'Консультации и оформление заказов' },
-                        { icon: <GraduationCap size={24} />, title: 'Отдел качества', text: 'Контроль и сертификация' },
-                        { icon: <Heart size={24} />, title: 'Служба поддержки', text: 'Помощь клиентам 24/7' },
-                    ].map((d, i) => (
-                        <div key={i} className="dp-glass-card">
-                            <div className="dp-icon">{d.icon}</div>
-                            <div className="dp-card-title">{d.title}</div>
-                            <p className="dp-card-text">{d.text}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        {/* Goals */}
-        <section className="dp-section dp-section-alt">
-            <div className="dp-container">
-                <div className="dp-tag" style={{ margin: '0 auto 8px', display: 'flex', width: 'fit-content' }}>Стратегия</div>
-                <h2 className="dp-section-title">Наши цели</h2>
-                <p className="dp-section-subtitle">Стратегические направления развития</p>
-                <div className="dp-grid-3">
-                    {[
-                        { icon: <TrendingUp size={24} />, title: 'Рост ассортимента', text: 'Расширение каталога до 10 000 наименований.', pct: 50 },
-                        { icon: <Globe size={24} />, title: 'География присутствия', text: 'Охват всех регионов Узбекистана.', pct: 70 },
-                        { icon: <Handshake size={24} />, title: 'Партнерская сеть', text: 'Развитие отношений с 2000+ клиентами.', pct: 60 },
-                    ].map((g, i) => (
-                        <div key={i} className="dp-glass-card">
-                            <div className="dp-icon">{g.icon}</div>
-                            <div className="dp-card-title">{g.title}</div>
-                            <p className="dp-card-text" style={{ marginBottom: 16 }}>{g.text}</p>
-                            <div className="dp-progress-wrap">
-                                <div className="dp-progress-bar">
-                                    <div className="dp-progress-fill" style={{ width: `${g.pct}%` }} />
-                                </div>
-                                <span className="dp-progress-label">{g.pct}% выполнено</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        {/* Values */}
-        <section className="dp-section">
-            <div className="dp-container">
-                <div className="dp-grid-3">
-                    {[
-                        { icon: <Building2 size={24} />, title: 'Наша компания', text: 'Команда профессионалов с многолетним опытом в фармацевтической отрасли.' },
-                        { icon: <Target size={24} />, title: 'Наша миссия', text: 'Обеспечить доступность качественных лекарственных средств для каждого жителя Узбекистана.' },
-                        { icon: <Award size={24} />, title: 'Наши ценности', text: 'Качество, надёжность и ответственность — основа нашей работы.' },
-                    ].map((v, i) => (
-                        <div key={i} className="dp-glass-card featured">
-                            <div className="dp-icon">{v.icon}</div>
-                            <div className="dp-card-title">{v.title}</div>
-                            <p className="dp-card-text">{v.text}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        {/* Licenses */}
-        <section className="dp-section dp-section-alt">
-            <div className="dp-container">
-                <h2 className="dp-section-title">Лицензии и сертификаты</h2>
-                <div className="dp-divider" />
-                <div className="dp-grid-3">
-                    {[
-                        { title: 'Лицензия на фарм. деятельность', text: '№ ЛО-77-02-010123 от 01.01.2020' },
-                        { title: 'Сертификат ISO 9001:2015', text: 'Система менеджмента качества' },
-                        { title: 'Сертификат GDP', text: 'Надлежащая дистрибьюторская практика' },
-                    ].map((l, i) => (
-                        <div key={i} className="dp-glass-card" style={{ textAlign: 'center' }}>
-                            <div className="dp-tag" style={{ margin: '0 auto 12px', display: 'flex', width: 'fit-content' }}>
-                                Документ
-                            </div>
-                            <div className="dp-card-title">{l.title}</div>
-                            <p className="dp-card-text">{l.text}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    </div>
-);
-
-/* ─── Classic (original) version ─────────────────────────────── */
-const AboutClassic = () => (
-    <main className="page-content">
-        <section className="page-header">
-            <div className="container">
-                <h1>О Компании</h1>
-                <p>Узнайте больше о CuratioPharm</p>
-            </div>
-        </section>
-        <section className="section">
-            <div className="container">
-                <div className="about-full-grid">
-                    <div className="about-text">
-                        <h2>Кто мы</h2>
-                        <p><strong>МЧХЖ «Curatio Pharm»</strong> — институциональный импортер и ведущий дистрибьютор фармацевтической продукции в Республике Узбекистан. С годовым оборотом, превышающим <strong>$34,8 миллиона</strong>, мы являемся фундаментальным связующим звеном между глобальными производителями и системой здравоохранения страны.</p>
-                        <p>Компания оперирует в строгом соответствии с международными стандартами качества <strong>GDP</strong>. Мы тесно сотрудничаем с международными партнерами, включая <strong>Delfield Marketing Limited</strong>.</p>
-                    </div>
-                    <div className="about-stats">
-                        <div className="about-stat"><History size={32} /><div><strong>$34.8M+</strong><span>Годовой оборот</span></div></div>
-                        <div className="about-stat"><Users size={32} /><div><strong>1200+</strong><span>клиентов</span></div></div>
-                        <div className="about-stat"><Trophy size={32} /><div><strong>GDP</strong><span>стандарт</span></div></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section className="section section-alt">
-            <div className="container">
-                <h2 className="section-title">История компании</h2>
-                <p className="section-subtitle">Путь развития CuratioPharm</p>
-                <div className="history-timeline">
-                    {[
-                        { year: '2008', title: 'Основание компании', text: 'Компания CuratioPharm была основана группой специалистов. Начали с небольшого склада.' },
-                        { year: '2012', title: 'Расширение географии', text: 'Открытие филиалов в ключевых регионах Узбекистана.' },
-                        { year: '2016', title: 'Сертификация GDP', text: 'Получение сертификата надлежащей дистрибьюторской практики.' },
-                        { year: '2020', title: 'Цифровая трансформация', text: 'Запуск IT-инфраструктуры и личного кабинета.' },
-                        { year: 'Сегодня', title: 'Лидер отрасли', text: 'Более 5000 наименований, 1200+ клиентов.' },
-                    ].map((item, i) => (
-                        <div key={i} className="history-item">
-                            <div className="history-year"><Calendar size={20} /><span>{item.year}</span></div>
-                            <div className="history-content"><h3>{item.title}</h3><p>{item.text}</p></div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-        <section className="section">
-            <div className="container">
-                <h2 className="section-title">Наша команда</h2>
-                <p className="section-subtitle">Профессионалы, на которых можно положиться</p>
-                <div className="team-stats">
-                    <div className="team-stat-card"><div className="team-stat-number">85+</div><div className="team-stat-label">Сотрудников</div><div className="team-stat-desc">Профессиональная команда</div></div>
-                    <div className="team-stat-card"><div className="team-stat-number">12</div><div className="team-stat-label">Менеджеров</div><div className="team-stat-desc">Персональный подход</div></div>
-                    <div className="team-stat-card"><div className="team-stat-number">25</div><div className="team-stat-label">Водителей</div><div className="team-stat-desc">Собственный автопарк</div></div>
-                    <div className="team-stat-card"><div className="team-stat-number">8</div><div className="team-stat-label">Провизоров</div><div className="team-stat-desc">Контроль качества</div></div>
-                </div>
-                <div className="team-departments">
-                    <div className="department-card"><Briefcase size={28} /><h4>Отдел продаж</h4><p>Консультации и оформление заказов</p></div>
-                    <div className="department-card"><GraduationCap size={28} /><h4>Отдел качества</h4><p>Контроль и сертификация</p></div>
-                    <div className="department-card"><Heart size={28} /><h4>Служба поддержки</h4><p>Помощь клиентам 24/7</p></div>
-                </div>
-            </div>
-        </section>
-        <section className="section section-alt">
-            <div className="container">
-                <h2 className="section-title">Наши цели</h2>
-                <p className="section-subtitle">Стратегические направления развития</p>
-                <div className="goals-grid">
-                    <div className="goal-card"><div className="goal-icon"><TrendingUp size={32} /></div><h3>Рост ассортимента</h3><p>Расширение каталога до 10 000 наименований.</p><div className="goal-progress"><div className="progress-bar"><div className="progress-fill" style={{ width: '50%' }} /></div><span>50% выполнено</span></div></div>
-                    <div className="goal-card"><div className="goal-icon"><Globe size={32} /></div><h3>География присутствия</h3><p>Охват всех регионов Узбекистана.</p><div className="goal-progress"><div className="progress-bar"><div className="progress-fill" style={{ width: '70%' }} /></div><span>70% выполнено</span></div></div>
-                    <div className="goal-card"><div className="goal-icon"><Handshake size={32} /></div><h3>Партнерская сеть</h3><p>Развитие отношений с 2000+ клиентами.</p><div className="goal-progress"><div className="progress-bar"><div className="progress-fill" style={{ width: '60%' }} /></div><span>60% выполнено</span></div></div>
-                </div>
-            </div>
-        </section>
-        <section className="section">
-            <div className="container">
-                <div className="values-grid">
-                    <div className="value-card"><div className="icon-wrapper"><Building2 size={32} /></div><h3>Наша Компания</h3><p>Команда профессионалов с многолетним опытом.</p></div>
-                    <div className="value-card"><div className="icon-wrapper"><Target size={32} /></div><h3>Наша Миссия</h3><p>Обеспечить доступность качественных лекарств для каждого.</p></div>
-                    <div className="value-card"><div className="icon-wrapper"><Award size={32} /></div><h3>Наши Ценности</h3><p>Качество, надежность и ответственность.</p></div>
-                </div>
-            </div>
-        </section>
-        <section className="section section-alt">
-            <div className="container">
-                <h2 className="section-title">Лицензии и сертификаты</h2>
-                <div className="licenses-grid">
-                    <div className="license-card"><h4>Лицензия на фарм. деятельность</h4><p>№ ЛО-77-02-010123 от 01.01.2020</p></div>
-                    <div className="license-card"><h4>Сертификат ISO 9001:2015</h4><p>Система менеджмента качества</p></div>
-                    <div className="license-card"><h4>Сертификат GDP</h4><p>Надлежащая дистрибьюторская практика</p></div>
-                </div>
-            </div>
-        </section>
-    </main>
-);
-
-/* ─── Exported page ─────────────────────────────────────────── */
-const AboutPage = () => {
+export default function AboutPage() {
     const { isNatureStyle } = usePageStyle();
+    const [selectedCity, setSelectedCity] = useState('Ташкент');
+    const pageRef = useRef(null);
+
+    useEffect(() => {
+        const page = pageRef.current;
+        const reveal = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    reveal.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        page.querySelectorAll('.reveal').forEach(element => reveal.observe(element));
+        return () => {
+            reveal.disconnect();
+        };
+    }, []);
+
     return (
         <>
             <Navbar />
-            {isNatureStyle ? <AboutNature /> : <AboutClassic />}
+            <main id="top" ref={pageRef} className={`about-page js${isNatureStyle ? ' about-page--dark' : ''}`}>
+<section className="hero"><div className="wrap hero-grid"><div><div className="eyebrow">CuratioPharm / О компании</div><h1>Надёжность.<br />В каждой<br /><em>поставке.</em></h1><p className="lead">Соединяем производителей, аптеки и клиники.<br />Делаем качественную фармацевтическую продукцию доступнее в Узбекистане.</p><a className="button" href="#company">Познакомиться с компанией <span className="arrow">↓</span></a></div><div className="hero-photo"><img src={publicAsset('/images/about/warehouse.jpg')} width="1600" height="1067" alt="Тестовая фотография складского комплекса" fetchPriority="high" decoding="async" /><span className="photo-marker">Тестовая фотография</span><div className="photo-bottom"><span className="photo-icon">↗</span><div><small>ПРОДУМАННАЯ ЛОГИСТИКА</small><strong>От производителя.<br />До вашего заказа.</strong></div></div><div className="photo-stamp"><span>CP</span><small>КАЧЕСТВО<br />В ДЕТАЛЯХ</small></div></div></div></section>
+<section className="section numbers" id="company"><div className="wrap"><div className="section-head reveal"><div><div className="eyebrow">Компания в цифрах</div><h2>Масштаб, за которым<br />стоит ответственность</h2></div><p>От выбора поставщика до передачи заказа — внимание к качеству на каждом этапе.</p></div><div className="stat-grid"><article className="stat reveal"><span className="stat-label">Лет на рынке</span><strong>15<span style={{fontSize: ".55em"}}>+</span></strong><span className="stat-sub">Опыт в фармацевтической отрасли</span></article><article className="stat reveal"><span className="stat-label">Клиентов</span><strong>1 200<span style={{fontSize: ".55em"}}>+</span></strong><span className="stat-sub">Аптеки и медицинские организации</span></article><article className="stat reveal"><span className="stat-label">Наименований</span><strong>5 000<span style={{fontSize: ".55em"}}>+</span></strong><span className="stat-sub">Фармацевтическая продукция</span></article><article className="stat reveal"><span className="stat-label">Стандарт качества</span><strong>GDP</strong><span className="stat-sub">Надлежащая дистрибьюторская практика</span></article></div></div></section>
+<section className="section geo-section" id="geography"><div className="wrap geo-grid"><div className="geo-copy reveal"><div className="eyebrow">География</div><h2>Одна страна.<br />Общее дело.</h2><p>Развиваем связи между производителями и медицинскими организациями Узбекистана. Работаем ради того, чтобы нужная продукция была ближе к людям.</p><div className="geo-rule"><span>UZ</span><div>Республика Узбекистан<small>Карта ключевых городов страны</small></div></div><a className="text-link" href="#contacts">Обсудить поставку <span>↗</span></a></div><div className="map-wrap" ><div className="map-head"><span>Республика Узбекистан</span><span><b></b> Ближе к каждому</span></div><AboutMap selectedCity={selectedCity} onSelectCity={setSelectedCity} /><div className="map-caption"><span className="map-detail" aria-live="polite">{selectedCity} · Узбекистан</span><span>Нажмите на город<br />для выбора региона</span></div></div></div></section><section className="section mission-section" style={{paddingTop: "0"}}><div className="wrap"><div className="story reveal"><div><div className="eyebrow">Наша миссия</div><h2>Делаем лекарства<br />доступнее. Вместе.</h2><p>За каждой поставкой стоят люди. Мы помогаем аптекам и клиникам получать нужную продукцию, а производителям — находить надёжного партнёра в Узбекистане.</p><p>Честные отношения, понятные условия и внимание к деталям — основа долгосрочного сотрудничества.</p><a className="text-link" href="#values">Наши принципы <span>↗</span></a></div><div className="illustration photo-story"><img src={publicAsset('/images/about/people.jpg')} width="1200" height="900" loading="lazy" decoding="async" alt="Тестовая фотография сотрудника склада" /><span className="photo-marker">Тестовая фотография</span><div className="image-tag"><span style={{fontSize: "27px", color: "#26825c"}}>↗</span><div><strong>Внимание к каждой детали</strong><small>Люди, процессы, ответственность</small></div></div></div></div></div></section>
+<section className="section values" id="values"><div className="wrap"><div className="section-head reveal"><div><div className="eyebrow">Наш подход</div><h2>Партнёрство начинается<br />с доверия</h2></div><p>Простые принципы, которые определяют нашу ежедневную работу.</p></div><div className="principles"><article className="principle reveal"><span className="index">01 /</span><h3>Прозрачность</h3><p>Понятные условия сотрудничества и документы на продукцию. Открытый диалог с каждым партнёром.</p></article><article className="principle reveal"><span className="index">02 /</span><h3>Качество</h3><p>Внимание к происхождению препаратов, условиям хранения и температурному режиму перевозки.</p></article><article className="principle reveal"><span className="index">03 /</span><h3>Ответственность</h3><p>Согласованные сроки, аккуратная работа с заказом и поддержка на каждом этапе поставки.</p></article></div></div></section>
+<section className="section operations"><div className="wrap"><div className="section-head reveal"><div><div className="eyebrow">Как мы работаем</div><h2>Система, в которой<br />важен каждый этап</h2></div><p>Точность начинается задолго до отправки заказа.</p></div><div className="operations-grid"><div className="operations-photo reveal"><img src={publicAsset('/images/about/warehouse-wide.jpg')} loading="lazy" decoding="async" width="1600" height="1067" alt="Тестовое фото складских стеллажей" /><span className="photo-marker">Тестовая фотография</span><div className="operations-photo-caption"><small>ОТВЕТСТВЕННЫЙ ПОДХОД</small><h3>Качество —<br />это ежедневная работа.</h3></div></div><div className="steps"><details name="about-process" className="process-step reveal" open><summary><span>01</span> Проверка продукции <b>+</b></summary><p>Внимание к поставщику, сопроводительным документам и характеристикам каждой партии.</p></details><details name="about-process" className="process-step reveal"><summary><span>02</span> Условия хранения <b>+</b></summary><p>Соблюдение требований к хранению и температурному режиму в соответствии с особенностями продукции.</p></details><details name="about-process" className="process-step reveal"><summary><span>03</span> Подготовка заказа <b>+</b></summary><p>Аккуратная сборка, проверка комплектации и подготовка документов к передаче клиенту.</p></details><details name="about-process" className="process-step reveal"><summary><span>04</span> Доставка и поддержка <b>+</b></summary><p>Согласование маршрута и сроков, сопровождение заказа и помощь в решении вопросов.</p></details><a className="text-link" href="#contacts">Стать партнёром <span>↗</span></a></div></div></div></section><section className="section history" id="history"><div className="wrap"><div className="section-head reveal"><div><div className="eyebrow">История компании</div><h2>Развиваемся вместе<br />с нашими партнёрами</h2></div><p>Опыт, который помогает нам двигаться вперёд.</p></div><div className="timeline"><article className="milestone reveal"><div className="year">2008</div><h3>Начало пути</h3><p>Основание компании и первые партнёрские отношения.</p></article><article className="milestone reveal"><div className="year">2012</div><h3>Расширение географии</h3><p>Развитие поставок и складской инфраструктуры.</p></article><article className="milestone reveal"><div className="year">2020</div><h3>Цифровые инструменты</h3><p>Развитие IT-инфраструктуры и личного кабинета.</p></article><article className="milestone reveal"><div className="year">Сегодня</div><h3>Движение вперёд</h3><p>Новые возможности для аптек, клиник и производителей.</p></article></div></div></section>
+<section className="cta" id="contacts"><div className="wrap cta-inner"><div><h2>Давайте работать вместе</h2><p>Обсудим поставки, ассортимент и условия сотрудничества.</p></div><Link className="button" to="/contacts">Связаться с CuratioPharm <span className="arrow">↗</span></Link></div></section><div className="photo-credits">Тестовые фотографии: <a href="https://unsplash.com/photos/jcav1COVvOc" target="_blank" rel="noopener">Jacques Dillies</a> и <a href="https://unsplash.com/photos/82ZiY5pzl1c" target="_blank" rel="noopener">Kseniia Ilinykh / Unsplash</a>. Не являются фотографиями CuratioPharm.</div>
+            </main>
         </>
     );
-};
-
-export default AboutPage;
+}

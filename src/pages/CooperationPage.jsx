@@ -1,291 +1,169 @@
-import React, { useState } from 'react';
+import { publicAsset } from '../utils/publicAsset.js';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-    Handshake, Building2, Truck, FileText, CheckCircle,
-    ArrowRight, Users, Package, Clock, Shield, Send, Globe
-} from 'lucide-react';
-import { authAPI } from '../services/api';
+import { ArrowUpRight, ArrowRight, Building2, PackageCheck, FileCheck2, Handshake, Mail, Phone, X, Copy, Check, MoveRight } from 'lucide-react';
 import Navbar from './Navbar';
+import ParcelTransit from '../components/ParcelTransit';
 import { usePageStyle } from '../context/PageStyleContext';
-import './pages-dark.css';
+import './CooperationPage.css';
 
-const useSupplierForm = () => {
-    const [form, setForm] = useState({ company: '', contact: '', phone: '', email: '', products: '', message: '' });
-    const [sending, setSending] = useState(false);
-    const [status, setStatus] = useState({ type: '', message: '' });
+const partnerEmail = 'partners@cpharm.uz';
+const audiences = [
+    { id: 'buyer', label: 'Аптекам и клиникам', eyebrow: 'Для покупателей', title: <>Нужный ассортимент.<br />Надёжный партнёр.</>, text: 'Для аптек, аптечных сетей и медицинских организаций, которым важны понятные условия и внимание к каждой поставке.',
+        features: [
+            { icon: PackageCheck, title: 'Ассортимент для вашей работы', text: 'Лекарственные средства, медицинские изделия и аптечная продукция в одном партнёрстве.' },
+            { icon: FileCheck2, title: 'Понятные условия', text: 'Согласуем ассортимент, документы, порядок оплаты и график поставок до начала работы.' },
+            { icon: Handshake, title: 'На связи с вами', text: 'Поможем с оформлением заказа, доставкой и вопросами по сотрудничеству.' }
+        ] },
+    { id: 'supplier', label: 'Производителям', eyebrow: 'Для производителей и поставщиков', title: <>Ваша продукция.<br />Новые возможности.</>, text: 'Рассматриваем предложения производителей и дистрибьюторов для развития ассортимента на рынке Узбекистана.',
+        features: [
+            { icon: Building2, title: 'Профессиональная аудитория', text: 'Сотрудничество в сегменте аптечных и медицинских организаций Узбекистана.' },
+            { icon: PackageCheck, title: 'Бережная логистика', text: 'Обсудим требования к хранению, перевозке и сопровождению вашей продукции.' },
+            { icon: FileCheck2, title: 'Диалог по существу', text: 'Изучим ассортимент, документы и коммерческие условия. Согласуем следующий шаг.' }
+        ] }
+];
+const steps = [
+    ['Знакомство', 'Расскажите о вашей организации и выберите направление сотрудничества.'],
+    ['Согласование', 'Обсудим ассортимент, документы и условия, подходящие обеим сторонам.'],
+    ['Оформление', 'Подготовим необходимые документы и порядок дальнейшей работы.'],
+    ['Начало работы', 'Переходим к поставкам и остаёмся на связи по рабочим вопросам.']
+];
+const emptyForm = { company: '', contact: '', phone: '', email: '', products: '', message: '' };
+function buildProposal(form) {
+    return ['Предложение о сотрудничестве с CuratioPharm', '', 'Компания: ' + form.company.trim(), 'Контактное лицо: ' + form.contact.trim(), 'Телефон: ' + form.phone.trim(), 'Email: ' + form.email.trim(), 'Продукция: ' + (form.products.trim() || 'Уточним при обсуждении'), '', form.message.trim()].join('\n');
+}
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setSending(true);
-        setStatus({ type: '', message: '' });
-        try {
-            const response = await authAPI.registerRequest(
-                form.company, form.contact, form.phone, form.email,
-                [form.products, form.message].filter(Boolean).join('\n')
-            );
-            setStatus({ type: 'success', message: response.message || 'Заявка отправлена. Мы свяжемся с вами в ближайшее время.' });
-            setForm({ company: '', contact: '', phone: '', email: '', products: '', message: '' });
-        } catch (error) {
-            setStatus({ type: 'error', message: error.message || 'Не удалось отправить заявку. Попробуйте позже.' });
-        } finally {
-            setSending(false);
+export default function CooperationPage() {
+    const { isNatureStyle } = usePageStyle();
+    const [audienceId, setAudienceId] = useState('buyer');
+    const [form, setForm] = useState(emptyForm);
+    const [draft, setDraft] = useState(null);
+    const [copyStatus, setCopyStatus] = useState('');
+    const [formError, setFormError] = useState('');
+    const pageRef = useRef(null);
+    const dialogRef = useRef(null);
+    const tabRefs = useRef([]);
+    const audience = audiences.find(item => item.id === audienceId);
+
+    useEffect(() => {
+        if (!('IntersectionObserver' in window)) return;
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-seen'); observer.unobserve(entry.target); } });
+        }, { threshold: .08 });
+        pageRef.current.querySelectorAll('.cp-reveal').forEach(element => observer.observe(element));
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (!draft) return;
+        const dialog = dialogRef.current;
+        const previousOverflow = document.body.style.overflow;
+        dialog.showModal();
+        document.body.style.overflow = 'hidden';
+        return () => { dialog.close(); document.body.style.overflow = previousOverflow; };
+    }, [draft]);
+
+    const updateField = event => { const { name, value } = event.target; setForm(previous => ({ ...previous, [name]: value })); setFormError(''); };
+    const prepareProposal = event => {
+        event.preventDefault();
+        if (['company', 'contact', 'phone', 'email'].some(key => !form[key].trim())) {
+            setFormError('Заполните название компании и контактные данные.');
+            return;
         }
+        setCopyStatus('');
+        setDraft({ company: form.company.trim(), text: buildProposal(form) });
+    };
+    const changeTab = (event, index) => {
+        let next;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = (index + 1) % audiences.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = audiences.length - 1;
+        else return;
+        event.preventDefault(); setAudienceId(audiences[next].id); tabRefs.current[next].focus();
+    };
+    const copyProposal = async () => {
+        try { await navigator.clipboard.writeText(draft.text); setCopyStatus('Текст скопирован. Его можно вставить в письмо.'); }
+        catch { setCopyStatus('Не удалось скопировать автоматически. Выделите текст предложения и скопируйте его.'); }
     };
 
-    return { form, setForm, sending, status, handleSubmit };
-};
-
-/* ─── Nature version ─────────────────────────────────────────── */
-const CooperationNature = () => {
-    const { form, setForm, sending, status, handleSubmit } = useSupplierForm();
-    const f = (field) => (e) => setForm(prev => ({ ...prev, [field]: e.target.value }));
-
-    return (
-        <div className="dark-page">
-            <div className="dp-blob dp-blob-1" />
-            <div className="dp-blob dp-blob-2" />
-
-            <div className="dp-header">
-                <div className="dp-header-tag"><span className="dot" />Партнерство</div>
-                <h1>Станьте нашим <em>партнёром</em></h1>
-                <p>Вместе мы делаем качественные лекарства доступными для каждого</p>
+    return <><Navbar /><main id="top" ref={pageRef} className={`cooperation-page${isNatureStyle ? ' cooperation-page--dark' : ''}`}>
+        <section className="cp-hero">
+            <div className="cp-wrap cp-hero-grid">
+                <div className="cp-hero-copy">
+                    <div className="cp-eyebrow">CuratioPharm / Сотрудничество</div>
+                    <h1>Сильнее.<br /><em>В партнёрстве.</em></h1>
+                    <p>Объединяем опыт, ассортимент и возможности, чтобы качественная фармацевтическая продукция была ближе к людям.</p>
+                    <div className="cp-hero-actions"><a className="cp-button" href="#partnership">Найти свой формат <ArrowRight size={17} /></a><a className="cp-quiet-link cp-proposal-button" href="#proposal">Предложить сотрудничество <ArrowUpRight size={15} /></a></div>
+                    <div className="cp-hero-caption"><span className="cp-live-dot" /> Аптеки. Клиники. Производители.</div>
+                </div>
+                <div className="cp-hero-photo">
+                    <img src={publicAsset('/images/cooperation/team.jpg')} width="1200" height="900" fetchPriority="high" decoding="async" alt="Обсуждение проекта в команде — тестовая фотография" />
+                    <span className="cp-photo-marker">Тестовая фотография</span>
+                    <div className="cp-photo-caption"><span>ОБЩЕЕ ДЕЛО — ОБЩИЙ РЕЗУЛЬТАТ</span><strong>От первого контакта.<br />До долгого сотрудничества.</strong></div>
+                    <span className="cp-photo-seal" aria-hidden="true"><Handshake size={25} strokeWidth={1.2} /></span>
+                </div>
             </div>
+            <div className="cp-wrap"><div className="cp-connection" aria-label="Связываем производителей с аптеками и клиниками"><div className="cp-network-endpoint"><Building2 size={21} strokeWidth={1.35} /><span>Производители</span></div><ParcelTransit variant="letter" delay={-1} /><strong className="cp-network-brand">Curatio<span>Pharm</span><small>Дистрибуция</small></strong><ParcelTransit delay={-5} /><div className="cp-network-endpoint"><PackageCheck size={21} strokeWidth={1.35} /><span>Аптеки и клиники</span></div></div></div>
+        </section>
 
-            {/* Forms of cooperation */}
-            <section className="dp-section">
-                <div className="dp-container">
-                    <div className="dp-tag" style={{ margin: '0 auto 8px', display: 'flex', width: 'fit-content' }}>Форматы</div>
-                    <h2 className="dp-section-title">Формы сотрудничества</h2>
-                    <p className="dp-section-subtitle">Выберите подходящий вариант партнерства</p>
-                    <div className="dp-grid-2">
-                        <div className="dp-glass-card">
-                            <div className="dp-icon"><Users size={24} /></div>
-                            <div className="dp-card-title" style={{ fontSize: '1.2rem', marginBottom: 8 }}>Для клиентов</div>
-                            <p className="dp-card-text" style={{ marginBottom: 16 }}>Аптеки и медицинские учреждения</p>
-                            <ul className="dp-benefits-list">
-                                {['Личный кабинет с каталогом', 'Онлайн заказ и отслеживание', 'Индивидуальные условия', 'Доставка день в день'].map((b, i) => (
-                                    <li key={i}><CheckCircle size={16} /> {b}</li>
-                                ))}
-                            </ul>
-                            <div style={{ marginTop: 24 }}>
-                                <Link to="/register" className="dp-btn-primary">Зарегистрироваться <ArrowRight size={16} /></Link>
-                            </div>
-                        </div>
-                        <div className="dp-glass-card featured">
-                            <div className="dp-tag" style={{ marginBottom: 12 }}>Рекомендуем</div>
-                            <div className="dp-icon"><Handshake size={24} /></div>
-                            <div className="dp-card-title" style={{ fontSize: '1.2rem', marginBottom: 8 }}>Для поставщиков</div>
-                            <p className="dp-card-text" style={{ marginBottom: 16 }}>Производители и дистрибьюторы</p>
-                            <ul className="dp-benefits-list">
-                                {['Широкая клиентская база', 'Профессиональное хранение', 'Маркетинговая поддержка', 'Прозрачная отчетность'].map((b, i) => (
-                                    <li key={i}><CheckCircle size={16} /> {b}</li>
-                                ))}
-                            </ul>
-                            <div style={{ marginTop: 24 }}>
-                                <a href="#supplier-form" className="dp-btn-primary">Стать партнером <ArrowRight size={16} /></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+        <section className="cp-section" id="partnership"><div className="cp-wrap">
+            <div className="cp-heading cp-reveal"><div><div className="cp-eyebrow">Два направления. Один подход.</div><h2>Ваши задачи.<br />Наши возможности.</h2></div><p>Выберите формат — и посмотрите,<br />с чего начать совместную работу.</p></div>
+            <p className="cp-tab-hint">Выберите, кого вы представляете</p><div className="cp-audience-tabs" role="tablist" aria-label="Направления сотрудничества">{audiences.map((item, index) => <button key={item.id} type="button" ref={element => { tabRefs.current[index] = element; }} role="tab" aria-label={item.label} id={`cp-tab-${item.id}`} aria-controls="cp-audience-panel" aria-selected={audienceId === item.id} tabIndex={audienceId === item.id ? 0 : -1} onClick={() => setAudienceId(item.id)} onKeyDown={event => changeTab(event, index)}><span className="cp-tab-number">0{index + 1}</span><span className="cp-tab-label">{item.label}<small>{item.id === 'buyer' ? 'Покупка продукции' : 'Предложение поставок'}</small></span><span className="cp-tab-choice">{audienceId === item.id ? <Check size={17} /> : <ArrowRight size={17} />}<small>{audienceId === item.id ? 'Выбрано' : 'Выбрать'}</small></span></button>)}</div>
+            <div id="cp-audience-panel" role="tabpanel" aria-labelledby={`cp-tab-${audienceId}`} tabIndex="0" className="cp-audience-panel">
+                <div className="cp-audience-intro" key={audienceId}><div className="cp-eyebrow">{audience.eyebrow}</div><h3>{audience.title}</h3><p>{audience.text}</p></div>
+                <div className="cp-audience-features">{audience.features.map(({ icon, title, text }) => <article key={title}>{createElement(icon, { size: 25, strokeWidth: 1.3, 'aria-hidden': true })}<div><h4>{title}</h4><p>{text}</p></div></article>)}</div>
+                <div className="cp-audience-bottom">{audienceId === 'buyer' ? <><span>Первый шаг — регистрация вашей организации.</span><Link className="cp-button" to="/register">Стать клиентом <ArrowUpRight size={17} /></Link></> : <><span>Начнём с вашего ассортимента и предложения.</span><a className="cp-button" href="#proposal">Предложить продукцию <ArrowUpRight size={17} /></a></>}</div>
+            </div>
+        </div></section>
 
-            {/* Why us */}
-            <section className="dp-section dp-section-alt">
-                <div className="dp-container">
-                    <h2 className="dp-section-title">Почему стоит работать с нами</h2>
-                    <div className="dp-divider" />
-                    <div className="dp-grid-4">
-                        {[
-                            { icon: <Package size={24} />, num: '5000+', label: 'товаров' },
-                            { icon: <Truck size={24} />, num: '7+', label: 'регионов' },
-                            { icon: <Clock size={24} />, num: '15+', label: 'лет опыта' },
-                            { icon: <Shield size={24} />, num: 'GDP', label: 'сертификат' },
-                        ].map((b, i) => (
-                            <div key={i} className="dp-glass-card" style={{ textAlign: 'center' }}>
-                                <div className="dp-icon" style={{ margin: '0 auto 12px' }}>{b.icon}</div>
-                                <div className="dp-stat-num" style={{ fontSize: '2rem' }}>{b.num}</div>
-                                <div className="dp-stat-label">{b.label}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+        <section className="cp-section cp-trust"><div className="cp-wrap cp-trust-grid">
+            <div className="cp-reveal"><div className="cp-eyebrow">Принципы партнёрства</div><h2>Доверие.<br />В основе<br /><em>отношений.</em></h2><p>Для нас сотрудничество начинается с открытого разговора и продолжается в ежедневной работе.</p><Link className="cp-quiet-link" to="/about">Больше о CuratioPharm <ArrowUpRight size={17} /></Link></div>
+            <div className="cp-trust-list">
+                <article className="cp-reveal"><span>01 /</span><div><h3>Условия, которые понятны</h3><p>Согласуем ожидания, обязанности и порядок работы. Важные договорённости закрепляем в документах.</p></div><FileCheck2 size={24} strokeWidth={1.2} /></article>
+                <article className="cp-reveal"><span>02 /</span><div><h3>Внимание к качеству</h3><p>Происхождение продукции, сопровождающие документы и требования к хранению — часть рабочего процесса.</p></div><PackageCheck size={24} strokeWidth={1.2} /></article>
+                <article className="cp-reveal"><span>03 /</span><div><h3>Партнёр, который на связи</h3><p>От обсуждения ассортимента до передачи поставки — помогаем решать вопросы по существу.</p></div><Handshake size={24} strokeWidth={1.2} /></article>
+            </div>
+        </div></section>
 
-            {/* Strategic partner */}
-            <section className="dp-section">
-                <div className="dp-container" style={{ maxWidth: 700 }}>
-                    <h2 className="dp-section-title">Стратегическое партнерство</h2>
-                    <div className="dp-glass-card featured" style={{ textAlign: 'center', marginTop: 32 }}>
-                        <div className="dp-icon" style={{ margin: '0 auto 16px' }}><Globe size={24} /></div>
-                        <div className="dp-card-title" style={{ fontSize: '1.3rem', marginBottom: 12 }}>Delfield Marketing Limited</div>
-                        <p className="dp-card-text">Наш ключевой международный партнер. Совместно мы реализуем стратегию по выводу на рынок Узбекистана инновационных лекарственных средств и обеспечению их доступности для населения.</p>
-                    </div>
-                </div>
-            </section>
+        <section className="cp-section"><div className="cp-wrap">
+            <div className="cp-heading cp-reveal"><div><div className="cp-eyebrow">Начать проще, чем кажется</div><h2>От знакомства —<br />к совместной работе.</h2></div><p>Четыре понятных шага.<br />Без лишней сложности.</p></div>
+            <div className="cp-start-steps">{steps.map(([title, text], index) => <article className="cp-reveal" key={title}><span className="cp-step-index">0{index + 1}</span><MoveRight size={22} strokeWidth={1} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>)}</div>
+            <div className="cp-delivery-link"><div><PackageCheck size={20} strokeWidth={1.3} /><span>Условия поставки — часть хорошего партнёрства.</span></div><Link to="/delivery">Как организована доставка <ArrowUpRight size={15} /></Link></div>
+        </div></section>
 
-            {/* Supplier form */}
-            <section className="dp-section dp-section-alt" id="supplier-form">
-                <div className="dp-container">
-                    <div className="dp-grid-2" style={{ alignItems: 'start', gap: 48 }}>
-                        <div>
-                            <div className="dp-tag" style={{ marginBottom: 16 }}>Для поставщиков</div>
-                            <h2 className="dp-section-title" style={{ textAlign: 'left', marginBottom: 16 }}>Станьте нашим поставщиком</h2>
-                            <p style={{ color: '#94a3b8', lineHeight: 1.8, marginBottom: 32 }}>Заполните форму, и мы свяжемся с вами для обсуждения условий сотрудничества</p>
-                            <div>
-                                <div className="dp-contact-block">
-                                    <div className="dp-contact-icon"><FileText size={20} /></div>
-                                    <div>
-                                        <div className="dp-contact-label">Коммерческий отдел</div>
-                                        <p className="dp-contact-value">+998 71 207-88-99</p>
-                                    </div>
-                                </div>
-                                <div className="dp-contact-block">
-                                    <div className="dp-contact-icon"><Building2 size={20} /></div>
-                                    <div>
-                                        <div className="dp-contact-label">Email для партнеров</div>
-                                        <p className="dp-contact-value">partners@cpharm.uz</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <form onSubmit={handleSubmit}>
-                            {status.message && (
-                                <div className={`dp-status ${status.type}`}>{status.message}</div>
-                            )}
-                            <div className="dp-form-group">
-                                <label>Название компании *</label>
-                                <input type="text" required value={form.company} onChange={f('company')} placeholder="ООО «Ваша компания»" />
-                            </div>
-                            <div className="dp-form-row">
-                                <div className="dp-form-group">
-                                    <label>Контактное лицо *</label>
-                                    <input type="text" required value={form.contact} onChange={f('contact')} placeholder="Иван Иванов" />
-                                </div>
-                                <div className="dp-form-group">
-                                    <label>Телефон *</label>
-                                    <input type="tel" required value={form.phone} onChange={f('phone')} placeholder="+998 (99) 123-45-67" />
-                                </div>
-                            </div>
-                            <div className="dp-form-group">
-                                <label>Email *</label>
-                                <input type="email" required value={form.email} onChange={f('email')} placeholder="email@company.com" />
-                            </div>
-                            <div className="dp-form-group">
-                                <label>Категории продукции</label>
-                                <input type="text" value={form.products} onChange={f('products')} placeholder="Лекарственные средства, БАДы..." />
-                            </div>
-                            <div className="dp-form-group">
-                                <label>Сообщение</label>
-                                <textarea rows="4" value={form.message} onChange={f('message')} placeholder="Дополнительная информация" />
-                            </div>
-                            <button type="submit" className="dp-btn-primary" disabled={sending} style={{ width: '100%', justifyContent: 'center' }}>
-                                <Send size={18} />
-                                {sending ? 'Отправка...' : 'Отправить заявку'}
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
-};
+        <section className="cp-section cp-proposal" id="proposal"><div className="cp-wrap cp-proposal-grid">
+            <div className="cp-proposal-copy cp-reveal"><div className="cp-eyebrow">Для производителей и поставщиков</div><h2>Давайте обсудим<br /><em>ваше предложение.</em></h2><p>Расскажите о компании и продукции. Это поможет начать разговор с того, что действительно важно.</p>
+                <div className="cp-proposal-checklist"><div><Check size={16} /> Ассортимент и направления</div><div><Check size={16} /> Условия и возможности поставок</div><div><Check size={16} /> Документы на продукцию</div></div>
+                <div className="cp-contacts"><a href={`mailto:${partnerEmail}`}><Mail size={18} strokeWidth={1.4} /><span><small>Для предложений</small>{partnerEmail}</span><ArrowUpRight size={14} /></a><a href="tel:+998712078899"><Phone size={18} strokeWidth={1.4} /><span><small>Отдел продаж</small>+998 71 207 88 99</span><ArrowUpRight size={14} /></a></div>
+                <div className="cp-buyer-note">Вы представляете аптеку или клинику?<br /><Link to="/register">Перейти к регистрации организации <ArrowUpRight size={13} /></Link></div>
+            </div>
+            <form className="cp-proposal-form" onSubmit={prepareProposal}>
+                <div className="cp-form-heading"><span>Знакомство начинается здесь</span><small>* Обязательные поля</small></div>
+                <div className="cp-field"><label htmlFor="cp-company">Компания *</label><input id="cp-company" name="company" autoComplete="organization" maxLength="160" required value={form.company} onChange={updateField} placeholder="Название вашей организации" /></div>
+                <div className="cp-form-row"><div className="cp-field"><label htmlFor="cp-contact">Контактное лицо *</label><input id="cp-contact" name="contact" autoComplete="name" maxLength="100" required value={form.contact} onChange={updateField} placeholder="Как к вам обращаться" /></div><div className="cp-field"><label htmlFor="cp-phone">Телефон *</label><input id="cp-phone" name="phone" type="tel" autoComplete="tel" minLength="7" maxLength="30" required value={form.phone} onChange={updateField} placeholder="+998 __ ___ __ __" /></div></div>
+                <div className="cp-field"><label htmlFor="cp-email">Рабочий email *</label><input id="cp-email" name="email" type="email" autoComplete="email" maxLength="160" required value={form.email} onChange={updateField} placeholder="name@company.uz" /></div>
+                <div className="cp-field"><label htmlFor="cp-products">Продукция / направление</label><input id="cp-products" name="products" maxLength="250" value={form.products} onChange={updateField} placeholder="Например, лекарственные средства" /></div>
+                <div className="cp-field"><label htmlFor="cp-message">О чём хотите рассказать?</label><textarea id="cp-message" name="message" rows="3" maxLength="1000" value={form.message} onChange={updateField} placeholder="Ассортимент, условия поставок или ваш вопрос" /></div>
+                {formError && <p className="cp-form-error" role="alert">{formError}</p>}
+                <button type="submit" className="cp-button">Подготовить предложение <ArrowRight size={17} /></button>
+                <p className="cp-form-help">Сначала покажем текст для проверки. Затем вы сможете открыть письмо в своём почтовом приложении и отправить его.</p>
+            </form>
+        </div></section>
 
-/* ─── Classic version ────────────────────────────────────────── */
-const CooperationClassic = () => {
-    const { form, setForm, sending, status, handleSubmit } = useSupplierForm();
-    const f = (field) => (e) => setForm(prev => ({ ...prev, [field]: e.target.value }));
+        <section className="cp-section cp-faq"><div className="cp-wrap cp-faq-grid"><div className="cp-reveal"><div className="cp-eyebrow">Перед началом работы</div><h2>Ответы.<br />По существу.</h2><p>Остальные детали обсудим лично.</p></div><div className="cp-faq-list cp-reveal">
+            <details open><summary>Как аптеке или клинике стать клиентом?</summary><p>Начните с регистрации организации. При согласовании сотрудничества уточним реквизиты, необходимые документы и условия работы.</p><Link to="/register">Зарегистрировать организацию <ArrowUpRight size={14} /></Link></details>
+            <details><summary>Как предложить продукцию?</summary><p>Подготовьте краткую информацию о компании, ассортименте и условиях поставки. Форма на этой странице поможет составить письмо в адрес отдела по работе с партнёрами.</p></details>
+            <details><summary>Какие документы понадобятся?</summary><p>Перечень зависит от формата сотрудничества и категории продукции. Уточним реквизиты организации и необходимые документы при обсуждении предложения.</p></details>
+            <details><summary>Где узнать цены и условия доставки?</summary><p>Коммерческие условия согласуются индивидуально. На странице доставки можно посмотреть общий порядок отправки и выбрать интересующий регион.</p><Link to="/delivery">Посмотреть доставку <ArrowUpRight size={14} /></Link></details>
+        </div></div></section>
+        <div className="cp-photo-credit">Тестовая фотография: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>. Не является фотографией команды CuratioPharm.</div>
 
-    return (
-        <main className="page-content">
-            <section className="page-header">
-                <div className="container">
-                    <h1>Сотрудничество</h1>
-                    <p>Станьте нашим партнером</p>
-                </div>
-            </section>
-            <section className="section">
-                <div className="container">
-                    <h2 className="section-title">Формы сотрудничества</h2>
-                    <p className="section-subtitle">Выберите подходящий вариант партнерства</p>
-                    <div className="cooperation-cards">
-                        <div className="cooperation-card">
-                            <div className="cooperation-icon"><Users size={40} /></div>
-                            <h3>Для клиентов</h3>
-                            <p>Аптеки и медицинские учреждения</p>
-                            <ul className="cooperation-benefits">
-                                <li><CheckCircle size={18} /> Личный кабинет с каталогом</li>
-                                <li><CheckCircle size={18} /> Онлайн заказ и отслеживание</li>
-                                <li><CheckCircle size={18} /> Индивидуальные условия</li>
-                                <li><CheckCircle size={18} /> Доставка день в день</li>
-                            </ul>
-                            <Link to="/register" className="btn-primary">Зарегистрироваться <ArrowRight size={18} /></Link>
-                        </div>
-                        <div className="cooperation-card featured">
-                            <div className="cooperation-badge">Для поставщиков</div>
-                            <div className="cooperation-icon"><Handshake size={40} /></div>
-                            <h3>Для поставщиков</h3>
-                            <p>Производители и дистрибьюторы</p>
-                            <ul className="cooperation-benefits">
-                                <li><CheckCircle size={18} /> Широкая клиентская база</li>
-                                <li><CheckCircle size={18} /> Профессиональное хранение</li>
-                                <li><CheckCircle size={18} /> Маркетинговая поддержка</li>
-                                <li><CheckCircle size={18} /> Прозрачная отчетность</li>
-                            </ul>
-                            <a href="#supplier-form" className="btn-primary">Стать партнером <ArrowRight size={18} /></a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section className="section section-alt">
-                <div className="container">
-                    <h2 className="section-title">Почему стоит работать с нами</h2>
-                    <div className="partner-benefits-grid">
-                        <div className="partner-benefit"><Package size={32} /><h4>5000+ товаров</h4><p>Широкий ассортимент</p></div>
-                        <div className="partner-benefit"><Truck size={32} /><h4>7+ регионов</h4><p>Доставка по всему Узбекистану</p></div>
-                        <div className="partner-benefit"><Clock size={32} /><h4>15+ лет опыта</h4><p>Надежный партнер</p></div>
-                        <div className="partner-benefit"><Shield size={32} /><h4>GDP сертификат</h4><p>Соответствие стандартам</p></div>
-                    </div>
-                </div>
-            </section>
-            <section className="section" id="supplier-form">
-                <div className="container">
-                    <div className="supplier-form-wrapper">
-                        <div className="supplier-form-info">
-                            <h2>Станьте нашим поставщиком</h2>
-                            <p>Заполните форму, и мы свяжемся с вами</p>
-                            <div className="supplier-contacts">
-                                <div className="supplier-contact-item"><FileText size={24} /><div><strong>Коммерческий отдел</strong><span>+998 71 207-88-99</span></div></div>
-                                <div className="supplier-contact-item"><Building2 size={24} /><div><strong>Email для партнеров</strong><span>partners@cpharm.uz</span></div></div>
-                            </div>
-                        </div>
-                        <form className="supplier-form" onSubmit={handleSubmit}>
-                            {status.message && <div className={`form-status ${status.type}`}>{status.message}</div>}
-                            <div className="form-group"><label>Название компании *</label><input type="text" required value={form.company} onChange={f('company')} placeholder="ООО «Ваша компания»" /></div>
-                            <div className="form-row">
-                                <div className="form-group"><label>Контактное лицо *</label><input type="text" required value={form.contact} onChange={f('contact')} placeholder="Иван Иванов" /></div>
-                                <div className="form-group"><label>Телефон *</label><input type="tel" required value={form.phone} onChange={f('phone')} placeholder="+998 (99) 123-45-67" /></div>
-                            </div>
-                            <div className="form-group"><label>Email *</label><input type="email" required value={form.email} onChange={f('email')} placeholder="email@company.ru" /></div>
-                            <div className="form-group"><label>Категории продукции</label><input type="text" value={form.products} onChange={f('products')} placeholder="Лекарственные средства, БАДы..." /></div>
-                            <div className="form-group"><label>Сообщение</label><textarea rows="4" value={form.message} onChange={f('message')} placeholder="Дополнительная информация" /></div>
-                            <button type="submit" className="btn-primary btn-large" disabled={sending}><Send size={20} />{sending ? 'Отправка...' : 'Отправить заявку'}</button>
-                        </form>
-                    </div>
-                </div>
-            </section>
-        </main>
-    );
-};
-
-/* ─── Exported page ─────────────────────────────────────────── */
-const CooperationPage = () => {
-    const { isNatureStyle } = usePageStyle();
-    return (
-        <>
-            <Navbar />
-            {isNatureStyle ? <CooperationNature /> : <CooperationClassic />}
-        </>
-    );
-};
-
-export default CooperationPage;
+        <dialog ref={dialogRef} className="cp-draft-dialog" aria-labelledby="cp-draft-title" onClose={() => setDraft(null)} onClick={event => {
+            if (event.target !== event.currentTarget) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setDraft(null);
+        }}>
+            {draft && <><button className="cp-close-dialog" type="button" onClick={() => setDraft(null)} aria-label="Закрыть предложение"><X size={22} /></button><div className="cp-eyebrow">Перед отправкой</div><h2 id="cp-draft-title">Проверим детали.</h2><p className="cp-draft-lead">Предложение ещё не отправлено. Откройте письмо, проверьте его и отправьте из своей почты.</p><div className="cp-draft-recipient"><span>Кому</span><strong>{partnerEmail}</strong></div><pre className="cp-draft-text">{draft.text}</pre><div className="cp-draft-actions"><a className="cp-button" href={`mailto:${partnerEmail}?subject=${encodeURIComponent('Предложение о сотрудничестве: ' + draft.company)}&body=${encodeURIComponent(draft.text)}`}>Открыть письмо <ArrowUpRight size={17} /></a><button type="button" className="cp-copy-button" onClick={copyProposal}><Copy size={15} /> Скопировать текст</button></div><p role="status" className="cp-copy-status">{copyStatus}</p></>}
+        </dialog>
+    </main></>;
+}

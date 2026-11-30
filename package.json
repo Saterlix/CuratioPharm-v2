@@ -8,20 +8,20 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "test": "node --test tests/road-routes.test.mjs tests/theme-init.test.mjs tests/workspace-actions.test.mjs src/services/publicProducts.test.js tests/public-base.test.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
     "axios": "^1.13.2",
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "express": "^4.18.2",
-    "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.561.0",
-    "pg": "^8.11.5",
+    "maplibre-gl": "^6.19.0",
+    "motion": "^14.14.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.10.1"
+    "react-router-dom": "^7.10.1",
+    "recharts": "^3.11.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -31,9 +31,11 @@
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
-    "gh-pages": "^6.3.0",
     "globals": "^16.5.0",
     "sass": "^1.97.0",
     "vite": "^7.2.4"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

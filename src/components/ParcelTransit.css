@@ -1,0 +1,71 @@
+.parcel-transit {
+    --parcel-size: 48px;
+    position: relative;
+    flex: 1;
+    min-width: var(--parcel-size);
+    height: 68px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.parcel-transit::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg,#8dd9b81a,#a8e2c977,#8dd9b81a);
+}
+.parcel-transit__runner {
+    position: absolute;
+    inset: 0;
+    animation: parcel-transit-journey 11s cubic-bezier(.35, 0, .65, 1) infinite;
+}
+.parcel-transit__icon {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    display: block;
+    width: var(--parcel-size);
+    height: var(--parcel-size);
+    transform: translateY(-50%);
+}
+.parcel-transit[data-running='false'] .parcel-transit__runner {
+    animation-play-state: paused;
+}
+.cooperation-page .cp-connection > .parcel-transit {
+    --parcel-size: 46px;
+    max-width: 200px;
+}
+.delivery-page .dispatch-line > .parcel-transit {
+    --parcel-size: 58px;
+    height: 78px;
+}
+@keyframes parcel-transit-journey {
+    0% { transform: translateX(0); opacity: 0; }
+    8% { opacity: 1; }
+    85% { opacity: 1; }
+    96%, 100% { transform: translateX(calc(100% - var(--parcel-size))); opacity: 0; }
+}
+@media (max-width: 760px) {
+    .cooperation-page .cp-connection > .parcel-transit {
+        --parcel-size: 38px;
+        height: 60px;
+    }
+    .cooperation-page .cp-connection { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .parcel-transit .parcel-transit__runner {
+        animation: none !important;
+        transform: translateX(calc(50% - var(--parcel-size) / 2));
+        opacity: 1;
+    }
+}
+.cooperation-page .cp-connection{gap:20px;padding:32px 0 34px}
+.cooperation-page .cp-network-endpoint{display:flex;align-items:center;flex-direction:column;gap:12px;min-width:105px;color:#bddbc8}
+.cooperation-page .cp-network-endpoint svg{color:#90c9a8}
+.cooperation-page .cp-network-endpoint>span{font:500 12px/1.6 var(--font-body);text-align:center;max-width:115px}
+.cooperation-page .cp-network-brand{padding:16px 23px;border:1px solid #9dceb04d;border-radius:10px;background:#ffffff05;position:relative;text-align:center;letter-spacing:-.8px}
+.cooperation-page .cp-network-brand>small{display:block;font:500 8px/1.4 var(--font-body);text-transform:uppercase;letter-spacing:.2em;color:#a9cfb8;margin-top:8px}
+.delivery-page .dispatch-line{margin-top:20px;margin-bottom:26px}
+.landing .lp-dispatch-panel .parcel-transit{--parcel-size:58px;height:78px}
+@media(max-width:760px){.cooperation-page .cp-connection{gap:10px}.cooperation-page .cp-network-endpoint{min-width:70px;gap:8px}.cooperation-page .cp-network-endpoint>span{font-size:10px;max-width:80px}.cooperation-page .cp-network-brand{padding:13px 15px;font-size:16px}.cooperation-page .cp-network-brand>small{font-size:7px;letter-spacing:.12em}}
+@media(max-width:440px){.cooperation-page .cp-connection{gap:6px}.cooperation-page .cp-network-brand{padding:11px 8px;font-size:13px}.cooperation-page .cp-network-endpoint{min-width:56px}.cooperation-page .cp-network-endpoint>span{max-width:65px;font-size:9px}.cooperation-page .cp-connection>.parcel-transit{--parcel-size:34px;min-width:34px}.cooperation-page .cp-network-brand>small{font-size:6px}}

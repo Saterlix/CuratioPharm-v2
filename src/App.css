@@ -188,7 +188,8 @@ a[class*="button"] {
     text-wrap: balance;
 }
 
-button:not(:disabled):active,
+/* MapLibre positions markers with transform; pressing one must preserve it. */
+button:not(:disabled):not(.maplibregl-marker):active,
 a[class*="btn"]:active,
 a[class*="button"]:active {
     transform: scale(0.98) !important;

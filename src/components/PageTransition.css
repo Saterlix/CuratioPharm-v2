@@ -1,5 +1,6 @@
 .page-wrapper {
-    animation: pageEnter 0.35s ease-out forwards;
+    min-height: 65vh;
+    outline: none;
 }
 
 @keyframes pageEnter {
