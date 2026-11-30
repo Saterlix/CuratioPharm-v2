@@ -1,120 +1,52 @@
-import React from 'react';
-import { Truck, Package, Thermometer, Clock, MapPin, Shield } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
+import ParcelTransit from '../components/ParcelTransit';
+import DeliveryMap from './DeliveryMap';
 import { usePageStyle } from '../context/PageStyleContext';
-import './pages-dark.css';
+import { deliveryRegions, cityRegionIds } from '../data/deliveryRegions';
+import './DeliveryPage.css';
 
-const features = [
-    { icon: <Truck size={24} />, title: 'Быстрая доставка', text: 'Отправка заказов в течение 24 часов после подтверждения. Собственный автопарк для оперативной доставки в регионы.' },
-    { icon: <Package size={24} />, title: 'Надежная упаковка', text: 'Специализированная тара для безопасной транспортировки медицинских препаратов.' },
-    { icon: <Thermometer size={24} />, title: 'Температурный режим', text: 'Соблюдение холодовой цепи +2...+8°C для термолабильных препаратов. Рефрижераторный транспорт.' },
-    { icon: <Clock size={24} />, title: 'Точно в срок', text: 'Четкое соблюдение сроков поставки. Отслеживание груза на всех этапах доставки.' },
-    { icon: <MapPin size={24} />, title: 'Весь Узбекистан', text: 'Доставка в любой регион Узбекистана. Работаем с транспортными компаниями и собственной сетью.' },
-    { icon: <Shield size={24} />, title: 'Страхование груза', text: 'Все грузы застрахованы. Полная материальная ответственность до момента передачи товара.' },
-];
+function StableRegionText({ field, selected }) {
+    return deliveryRegions.map(item => <span key={item.id} aria-hidden={item.id !== selected.id}>{item[field]}</span>);
+}
 
-const terms = [
-    { city: 'Ташкент и область', time: 'День в день', note: 'Бесплатная доставка от 5 000 000 сум' },
-    { city: 'Самарканд, Бухара, Навои', time: '1–2 рабочих дня', note: 'Бесплатная доставка от 10 000 000 сум' },
-    { city: 'Другие регионы', time: '2–3 рабочих дня', note: 'Стоимость рассчитывается индивидуально' },
-];
-
-/* ─── Nature version ─────────────────────────────────────────── */
-const DeliveryNature = () => (
-    <div className="dark-page">
-        <div className="dp-blob dp-blob-1" />
-        <div className="dp-blob dp-blob-2" />
-
-        <div className="dp-header">
-            <div className="dp-header-tag"><span className="dot" />Логистика</div>
-            <h1>Доставка <em>день в день</em></h1>
-            <p>Оперативная логистика по всему Узбекистану с соблюдением холодовой цепи</p>
-        </div>
-
-        <section className="dp-section">
-            <div className="dp-container">
-                <div className="dp-tag" style={{ margin: '0 auto 8px', display: 'flex', width: 'fit-content' }}>Наши преимущества</div>
-                <h2 className="dp-section-title">Почему нам доверяют</h2>
-                <p className="dp-section-subtitle">6 причин выбрать CuratioPharm для доставки</p>
-                <div className="dp-grid-3">
-                    {features.map((f, i) => (
-                        <div key={i} className="dp-glass-card">
-                            <div className="dp-icon">{f.icon}</div>
-                            <div className="dp-card-title">{f.title}</div>
-                            <p className="dp-card-text">{f.text}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        <section className="dp-section dp-section-alt">
-            <div className="dp-container">
-                <div className="dp-tag" style={{ margin: '0 auto 8px', display: 'flex', width: 'fit-content' }}>Тарифы</div>
-                <h2 className="dp-section-title">Условия доставки</h2>
-                <div className="dp-divider" />
-                <div className="dp-grid-3">
-                    {terms.map((t, i) => (
-                        <div key={i} className={`dp-glass-card ${i === 0 ? 'featured' : ''}`} style={{ textAlign: 'center' }}>
-                            <div className="dp-tag" style={{ margin: '0 auto 16px', display: 'flex', width: 'fit-content' }}>{t.time}</div>
-                            <div className="dp-card-title" style={{ fontSize: '1.1rem', marginBottom: 12 }}>{t.city}</div>
-                            <p className="dp-card-text">{t.note}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    </div>
-);
-
-/* ─── Classic version ────────────────────────────────────────── */
-const DeliveryClassic = () => (
-    <main className="page-content">
-        <section className="page-header">
-            <div className="container">
-                <h1>Доставка</h1>
-                <p>Оперативная логистика по всему Узбекистану</p>
-            </div>
-        </section>
-        <section className="section">
-            <div className="container">
-                <div className="delivery-page-grid">
-                    {features.map((f, i) => (
-                        <div key={i} className="delivery-feature">
-                            <div className="delivery-icon">{React.cloneElement(f.icon, { size: 40 })}</div>
-                            <h3>{f.title}</h3>
-                            <p>{f.text}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-        <section className="section section-alt">
-            <div className="container">
-                <h2 className="section-title">Условия доставки</h2>
-                <div className="terms-grid">
-                    {terms.map((t, i) => (
-                        <div key={i} className="term-card">
-                            <h4>{t.city}</h4>
-                            <p className="term-time">{t.time}</p>
-                            <p>{t.note}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    </main>
-);
-
-/* ─── Exported page ─────────────────────────────────────────── */
-const DeliveryPage = () => {
+export default function DeliveryPage() {
     const { isNatureStyle } = usePageStyle();
-    return (
-        <>
-            <Navbar />
-            {isNatureStyle ? <DeliveryNature /> : <DeliveryClassic />}
-        </>
-    );
-};
+    const [regionId, setRegionId] = useState('tashkent');
+    const [selectedCity, setSelectedCity] = useState('Ташкент');
+    const pageRef = useRef(null);
+    const region = deliveryRegions.find(item => item.id === regionId);
+    const selectRegion = id => {
+        setRegionId(id);
+        setSelectedCity(deliveryRegions.find(item => item.id === id).city);
+    };
+    const selectCity = city => {
+        setSelectedCity(city);
+        setRegionId(cityRegionIds[city]);
+    };
 
-export default DeliveryPage;
+    useEffect(() => {
+        if (!('IntersectionObserver' in window)) return;
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) { entry.target.classList.add('seen'); observer.unobserve(entry.target); }
+            });
+        }, { threshold: .08 });
+        pageRef.current.querySelectorAll('.reveal').forEach(element => observer.observe(element));
+        return () => observer.disconnect();
+    }, []);
+
+    return <><Navbar /><main id="top" ref={pageRef} className={`delivery-page${isNatureStyle ? ' delivery-page--dark' : ''}`}>
+<section className="hero"><div className="wrap"><div className="hero-grid"><div className="hero-copy"><div className="eyebrow">CuratioPharm / Доставка</div><h1>В пути —<br />с заботой<br /><em>о главном.</em></h1><p>Доставляем фармацевтическую продукцию аптекам и медицинским организациям Узбекистана. Бережно. Понятно. По согласованному графику.</p><div className="hero-actions"><a className="button" href="#geography">Выбрать регион <span>↓</span></a><a className="text-link" href="#dispatch">Как отправляем <span>↗</span></a></div></div><div className="hero-visual"><img src="/images/about/warehouse-wide.jpg" width="1400" height="1000" alt="Стеллажи современного логистического склада — тестовое фото" fetchPriority="high" /><span className="photo-label">ТЕСТОВАЯ ФОТОГРАФИЯ</span><div className="dispatch-chip"><span><i className="status-dot"></i> ПРИЁМ ЗАКАЗОВ</span><b>до 12:00</b><span>Отправка в тот же день</span></div><div className="visual-title"><small>ОТ НАШЕГО СКЛАДА — ДО ВАШЕЙ ДВЕРИ</small><strong>Каждая поставка.<br />С вниманием к деталям.</strong></div></div></div><div className="hero-strip">
+<div className="strip-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 5h12v12H2zM14 9h4l4 4v4h-8M17 9v5h5"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><div><strong>По Узбекистану</strong><small>Маршрут под вашу поставку</small></div></div>
+<div className="strip-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0zM12 9v9M17 5h4M17 9h3"/><circle cx="12" cy="18" r="1"/></svg><div><strong>Холодовая цепь</strong><small>Режим +2…+8°C</small></div></div>
+<div className="strip-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l8 3v6c0 5-8 9-8 9S4 17 4 12V6zM8 12l3 3 5-6"/></svg><div><strong>До передачи заказа</strong><small>Документы и сопровождение</small></div></div></div></div></section>
+<section className="delivery-section dispatch" id="dispatch"><div className="wrap dispatch-grid"><div className="reveal"><div className="eyebrow">Без лишнего ожидания</div><h2>Заказ до полудня.<br /><em>Отправка — сегодня.</em></h2><p>Заказы, оформленные до 12:00, отправляем в тот же день. Срок получения зависит от региона и согласованного маршрута.</p><div className="dispatch-note"><b>Отправка и получение — разные этапы.</b><br />Дату доставки и условия подтверждает менеджер при согласовании заказа.</div></div><div className="schedule reveal"><div className="schedule-top"><span>ВАШ ЗАКАЗ</span><span>→ В ПУТЬ</span></div><div className="clock-face"><strong>12:00</strong><span>время имеет значение</span></div><div className="dispatch-line" aria-hidden="true"><i /><ParcelTransit delay={-2} /><i /></div><div className="schedule-bottom"><div>Оформите до 12:00<small>Передайте заказ на согласование</small></div><div>Отправим сегодня<small>Дату получения уточним отдельно</small></div></div></div></div></section>
+<section className="delivery-section geography" id="geography"><div className="wrap geo-grid"><div className="geo-copy reveal"><div className="eyebrow">География доставки</div><h2>Ближе.<br />В вашем регионе.</h2><p>От столицы до регионов — согласуем маршрут, сроки и условия именно для вашей организации.</p><div className="region-field"><label htmlFor="region">Куда нужна доставка?</label><div className="select-box"><select id="region" value={regionId} onChange={event => selectRegion(event.target.value)}>{deliveryRegions.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div></div><div className="region-result" aria-live="polite"><div className="label">Выбранное направление</div><h3 id="region-title" className="region-stable-text"><StableRegionText field="title" selected={region} /></h3><p id="region-description" className="region-stable-text"><StableRegionText field="description" selected={region} /></p><small>Срок и стоимость доставки рассчитываются при согласовании поставки.</small></div></div><div className="map-panel reveal"><div className="map-head"><span>РЕСПУБЛИКА УЗБЕКИСТАН</span><span>ЛОГИСТИКА CURATIOPHARM</span></div><DeliveryMap selectedCity={selectedCity} onSelectCity={selectCity} /><div className="network-legend"><span><i className="legend-dot"></i> Город</span><span><i className="legend-line"></i> Направление поставки</span></div><div className="map-foot"><span>Выберите город · схема направлений</span><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a></span></div></div></div></section>
+<section className="delivery-section"><div className="wrap cold-grid"><div className="cold-photo reveal"><img src="/images/about/warehouse.jpg" width="1200" height="1000" loading="lazy" alt="Логистический склад — тестовая фотография" /><span className="photo-label">ТЕСТОВАЯ ФОТОГРАФИЯ</span><div className="temp-card"><small>ДЛЯ ТЕРМОЛАБИЛЬНОЙ ПРОДУКЦИИ</small><strong>+2…+8°C</strong><span>Холодовая цепь на всём пути</span></div></div><div className="cold-copy reveal"><div className="eyebrow">Условия имеют значение</div><h2>Сохраняем качество.<br />На каждом этапе.</h2><p>Фармацевтическая логистика требует внимания к тому, что внутри. Подбираем условия перевозки с учётом требований к продукции.</p><div className="quality-list"><div className="quality-item"><span>01 /</span><div><h3>Температурный режим</h3><p>Перевозка термолабильных препаратов с соблюдением холодовой цепи +2…+8°C.</p></div></div><div className="quality-item"><span>02 /</span><div><h3>Защитная упаковка</h3><p>Подготовка заказа к транспортировке и сохранению целостности продукции.</p></div></div><div className="quality-item"><span>03 /</span><div><h3>Сопроводительные документы</h3><p>Комплект документов для проверки и приёмки вашей поставки.</p></div></div></div></div></div></section>
+<section className="delivery-section process" id="process"><div className="wrap"><div className="section-head reveal"><div><div className="eyebrow">От заявки до приёмки</div><h2>Простой порядок.<br />Понятный результат.</h2></div><p>Менеджер помогает согласовать детали. Вам остаётся принять поставку.</p></div><div className="steps"><div className="step reveal"><span>01</span><h3>Оформите заказ</h3><p>Выберите ассортимент в кабинете или передайте заявку менеджеру.</p></div><div className="step reveal"><span>02</span><h3>Согласуйте детали</h3><p>Подтвердим наличие, адрес, условия и дату получения.</p></div><div className="step reveal"><span>03</span><h3>Дождитесь отправки</h3><p>Подготовим продукцию и передадим заказ на согласованный маршрут.</p></div><div className="step reveal"><span>04</span><h3>Примите поставку</h3><p>Проверьте комплектность и документы при получении.</p></div></div></div></section>
+<section className="delivery-section faq" id="questions"><div className="wrap faq-grid"><div className="faq-intro reveal"><div className="eyebrow">Частые вопросы</div><h2>Всё важное.<br />До отправки.</h2><p>Если ваш вопрос требует деталей — обсудим его лично.</p></div><div className="faq-list reveal"><details open><summary>Заказ до 12:00 доставят сегодня?</summary><p>До 12:00 — условие отправки в тот же день. Дату получения подтверждает менеджер: она зависит от адреса, маршрута и условий конкретной поставки.</p></details><details><summary>Сколько стоит доставка?</summary><p>Стоимость и возможные условия бесплатной доставки согласуются с менеджером до подтверждения заказа.</p></details><details><summary>Как перевозятся препараты, требующие холода?</summary><p>Для термолабильных препаратов соблюдается холодовая цепь +2…+8°C. Особые требования к конкретной продукции уточняются при согласовании заказа.</p></details><details><summary>Можно ли изменить адрес после оформления?</summary><p>Свяжитесь с менеджером до отправки. Возможность изменения адреса зависит от этапа подготовки и маршрута заказа.</p></details></div></div></section>
+<section className="delivery-section"><div className="wrap"><div className="contact-box reveal"><div><div className="eyebrow">Обсудим вашу поставку</div><h2>Ваш маршрут.<br />Наше внимание.</h2><p>Расскажите, куда и какая продукция нужна. Согласуем детали и поможем организовать доставку.</p></div><div className="contact-actions"><Link className="button" to="/contacts">Связаться с нами <span>↗</span></Link><small>Условия подтверждаются индивидуально</small></div></div></div></section><div className="delivery-photo-credits">Тестовые фотографии: <a href="https://unsplash.com/photos/jcav1COVvOc" target="_blank" rel="noopener">Jacques Dillies</a> и <a href="https://unsplash.com/photos/82ZiY5pzl1c" target="_blank" rel="noopener">Kseniia Ilinykh / Unsplash</a>. Не являются фотографиями CuratioPharm.</div>
+    </main></>;
+}

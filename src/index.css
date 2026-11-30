@@ -186,3 +186,46 @@ select {
         height: 250px !important;
     }
 }
+/* One discreet branded scrollbar for every scrollable region. */
+:root,
+:root * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(16, 185, 129, .75) rgba(16, 185, 129, .06);
+}
+:root::-webkit-scrollbar,
+:root *::-webkit-scrollbar {
+    display: block;
+    width: 6px !important;
+    height: 6px !important;
+}
+:root::-webkit-scrollbar-track,
+:root *::-webkit-scrollbar-track {
+    background: rgba(16, 185, 129, .06) !important;
+}
+:root::-webkit-scrollbar-thumb,
+:root *::-webkit-scrollbar-thumb {
+    background: rgba(16, 185, 129, .65) !important;
+    border-radius: 20px !important;
+    border: 0 !important;
+}
+:root::-webkit-scrollbar-thumb:hover,
+:root *::-webkit-scrollbar-thumb:hover {
+    background: #10b981 !important;
+}
+:root::-webkit-scrollbar-button,
+:root *::-webkit-scrollbar-button {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+:root::-webkit-scrollbar-corner,
+:root *::-webkit-scrollbar-corner { background: transparent; }
+/* Keep the outer page as clean as before; inner panels retain the branded thumb. */
+:root,
+:root body { scrollbar-width: none; -ms-overflow-style: none; }
+:root::-webkit-scrollbar,
+:root body::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}

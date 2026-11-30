@@ -1,25 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useTheme } from './ThemeContext';
 
-const PageStyleContext = createContext();
-
-export const usePageStyle = () => useContext(PageStyleContext);
-
-export const PageStyleProvider = ({ children }) => {
-    const [isNatureStyle, setIsNatureStyle] = useState(() => {
-        return localStorage.getItem('cp-page-style') === 'nature';
-    });
-
-    useEffect(() => {
-        localStorage.setItem('cp-page-style', isNatureStyle ? 'nature' : 'classic');
-    }, [isNatureStyle]);
-
-    const toggle = () => setIsNatureStyle(v => !v);
-
-    return (
-        <PageStyleContext.Provider value={{ isNatureStyle, toggle }}>
-            {children}
-        </PageStyleContext.Provider>
-    );
+// Compatibility for public pages: account and website share one mode.
+export const usePageStyle = () => {
+    const { isDark, toggleTheme } = useTheme();
+    return { isNatureStyle: isDark, toggle: toggleTheme };
 };
-
-export default PageStyleContext;
+export const PageStyleProvider = ({ children }) => children;

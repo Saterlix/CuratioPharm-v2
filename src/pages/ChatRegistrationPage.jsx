@@ -1,289 +1,38 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { MessageSquare, Building, User, Mail, Phone, Send, Loader2, ArrowLeft, Lock, MapPin } from 'lucide-react';
-import { authAPI } from '../services/api';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, Building2, LoaderCircle } from 'lucide-react';
 import { usePageStyle } from '../context/PageStyleContext';
+import { backend } from '../services/backend';
 import Navbar from './Navbar';
-import './ChatRegistrationPage.css';
+import './AccessPages.css';
 
-const STORAGE_KEY = 'cp_reg_session';
-
-const normalizeMessage = (m) => ({
-    id: m.id || m.Id,
-    role: m.role || m.Role || (m.isFromAdmin ? 'admin' : 'user'),
-    content: m.content || m.Content || m.message || '',
-    timestamp: m.timestamp || m.Timestamp || m.createdAt || new Date().toISOString()
-});
-
-const formatTime = (ts) => {
-    if (!ts) return '';
-    try {
-        return new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    } catch { return ''; }
-};
-
-const ChatRegistrationPage = () => {
-    const navigate = useNavigate();
+export default function ChatRegistrationPage() {
     const { isNatureStyle } = usePageStyle();
-    const [step, setStep] = useState('form'); // 'form' | 'success'
-    const [loading, setLoading] = useState(false);
+    const [form, setForm] = useState({ companyName: '', inn: '', fullName: '', username: '', email: '', phone: '', address: '', password: '', confirm: '' });
+    const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const [formData, setFormData] = useState({
-        userType: 'Individual',
-        companyName: '',
-        name: '',
-        email: '',
-        phone: '',
-        inn: '',
-        address: '',
-        password: '',
-        confirmPassword: ''
-    });
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+    const [accepted, setAccepted] = useState(false);
+    const change = event => { const { name, value } = event.target; setForm(previous => ({ ...previous, [name]: value })); };
+    const submit = async event => {
+        event.preventDefault(); setError('');
+        if (form.password !== form.confirm) { setError('Пароли не совпадают.'); return; }
+        if (form.password.length < 12 || new TextEncoder().encode(form.password).length > 128) { setError('Пароль: минимум 12 символов, не более 128 байт.'); return; }
+        setBusy(true);
+        try { const body = { companyName: form.companyName, inn: form.inn, fullName: form.fullName, username: form.username, email: form.email, phone: form.phone, address: form.address, password: form.password }; await backend('/auth/register', { method: 'POST', body }); setForm(previous => ({ ...previous, password: '', confirm: '' })); setAccepted(true); }
+        catch (err) { setError(err.message); }
+        finally { setBusy(false); }
     };
-
-    const handleFormSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
-
-        if (formData.password !== formData.confirmPassword) {
-            setError('Пароли не совпадают');
-            return;
-        }
-        if (formData.password.length < 6) {
-            setError('Пароль должен содержать не менее 6 символов');
-            return;
-        }
-
-        setLoading(true);
-        try {
-            const data = {
-                userType: formData.userType,
-                companyName: formData.userType === 'LegalEntity' ? formData.companyName : null,
-                inn: formData.userType === 'LegalEntity' ? formData.inn : null,
-                fullName: formData.name,
-                email: formData.email,
-                phone: formData.phone,
-                address: formData.address || null,
-                password: formData.password
-            };
-
-            await authAPI.register(data);
-            setStep('success');
-        } catch (err) {
-            setError(err.message || 'Не удалось зарегистрироваться');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    if (step === 'success') {
-        return (
-            <>
-                <Navbar />
-                <main className="page-content">
-                    <section className="login-section">
-                        <div className="login-container" style={{ maxWidth: '500px' }}>
-                            <div className="login-card" style={{ textAlign: 'center' }}>
-                                <div className="reg-success" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', padding: '20px 0' }}>
-                                    <div className="reg-success-icon" style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'linear-gradient(135deg, #059669, #10b981)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem', color: 'white', boxShadow: '0 8px 24px rgba(16,185,129,0.3)' }}>✓</div>
-                                    <h2 style={{ fontSize: '1.4rem', fontWeight: '750', margin: 0 }}>Регистрация прошла успешно!</h2>
-                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', margin: '0 0 10px 0', lineHeight: '1.5' }}>
-                                        Добро пожаловать в Curatio Pharm. Теперь вы можете войти в свой аккаунт.
-                                    </p>
-                                    <Link to="/login" className="login-button" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                                        Войти в аккаунт
-                                    </Link>
-                                    <Link to="/" className="login-help" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                                        <ArrowLeft size={16} /> На главную
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </main>
-            </>
-        );
-    }
-
-    return (
-        <>
-            <Navbar />
-            <main className="page-content">
-                <section className="login-section">
-                    <div className="login-container" style={{ maxWidth: '560px' }}>
-                        <div className="login-card">
-                            <div className="login-header" style={{ textAlign: 'center', marginBottom: '28px' }}>
-                                <div className="login-icon" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '56px', height: '56px', borderRadius: '16px', background: 'var(--icon-bg, rgba(16, 185, 129, 0.1))', color: 'var(--primary)', marginBottom: '16px' }}>
-                                    <User size={28} />
-                                </div>
-                                <h1 style={{ fontSize: '1.6rem', fontWeight: '800', margin: '0 0 6px 0', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>Создать аккаунт</h1>
-                                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0 }}>
-                                    Заполните данные для регистрации. Это займёт не более минуты.
-                                </p>
-                            </div>
-
-                            {/* User Type Switcher using LoginPage tabs styling */}
-                            <div className="login-tabs" style={{ marginBottom: '24px' }}>
-                                <button
-                                    type="button"
-                                    className={`login-tab ${formData.userType === 'Individual' ? 'active' : ''}`}
-                                    onClick={() => setFormData(prev => ({ ...prev, userType: 'Individual' }))}
-                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px 10px', fontSize: '0.9rem' }}
-                                >
-                                    <User size={16} />
-                                    Физ. лицо
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`login-tab ${formData.userType === 'LegalEntity' ? 'active' : ''}`}
-                                    onClick={() => setFormData(prev => ({ ...prev, userType: 'LegalEntity' }))}
-                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px 10px', fontSize: '0.9rem' }}
-                                >
-                                    <Building size={16} />
-                                    Юр. лицо / Аптека
-                                </button>
-                            </div>
-
-                            {error && <div className="login-error" style={{ marginBottom: '16px' }}>{error}</div>}
-
-                            <form onSubmit={handleFormSubmit} autoComplete="off" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-
-                                {formData.userType === 'LegalEntity' && (
-                                    <>
-                                        <div className="chat-reg-section-label" style={{ fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-secondary)', opacity: 0.8, marginBottom: '-8px' }}>Реквизиты организации</div>
-                                        <div className="login-field">
-                                            <label><Building size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> Название компании / аптеки *</label>
-                                            <input
-                                                name="companyName"
-                                                value={formData.companyName}
-                                                onChange={handleInputChange}
-                                                required
-                                                placeholder="ООО «Название организации»"
-                                                autoComplete="off"
-                                            />
-                                        </div>
-                                        <div className="login-field">
-                                            <label><Building size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> ИНН *</label>
-                                            <input
-                                                name="inn"
-                                                value={formData.inn}
-                                                onChange={handleInputChange}
-                                                required
-                                                placeholder="ИНН организации"
-                                                autoComplete="off"
-                                            />
-                                        </div>
-                                    </>
-                                )}
-
-                                <div className="chat-reg-section-label" style={{ fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-secondary)', opacity: 0.8, marginBottom: '-8px', marginTop: '4px' }}>
-                                    {formData.userType === 'LegalEntity' ? 'Контактное лицо' : 'Личные данные'}
-                                </div>
-
-                                <div className="login-field">
-                                    <label><User size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> {formData.userType === 'LegalEntity' ? 'Контактное лицо' : 'Имя и фамилия'} *</label>
-                                    <input
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleInputChange}
-                                        required
-                                        placeholder="Имя и фамилия"
-                                        autoComplete="off"
-                                    />
-                                </div>
-
-                                <div className="chat-reg-row" style={{ display: 'grid', gridTemplateColumns: window.innerWidth > 600 ? '1fr 1fr' : '1fr', gap: '14px' }}>
-                                    <div className="login-field">
-                                        <label><Mail size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> Email *</label>
-                                        <input
-                                            type="email"
-                                            name="email"
-                                            value={formData.email}
-                                            onChange={handleInputChange}
-                                            required
-                                            placeholder="email@example.com"
-                                            autoComplete="off"
-                                        />
-                                    </div>
-                                    <div className="login-field">
-                                        <label><Phone size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> Телефон *</label>
-                                        <input
-                                            type="tel"
-                                            name="phone"
-                                            value={formData.phone}
-                                            onChange={handleInputChange}
-                                            required
-                                            placeholder="+998 __ ___-__-__"
-                                            autoComplete="off"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="login-field">
-                                    <label>
-                                        <MapPin size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> 
-                                        Адрес доставки 
-                                        <span style={{ fontSize: '0.7rem', fontWeight: '500', color: 'var(--text-secondary)', opacity: 0.7, background: 'rgba(100, 116, 139, 0.08)', padding: '1px 5px', borderRadius: '4px', marginLeft: '6px' }}>необязательно</span>
-                                    </label>
-                                    <input
-                                        name="address"
-                                        value={formData.address}
-                                        onChange={handleInputChange}
-                                        placeholder="Город, район, улица..."
-                                        autoComplete="off"
-                                    />
-                                </div>
-
-                                <div className="chat-reg-section-label" style={{ fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-secondary)', opacity: 0.8, marginBottom: '-8px', marginTop: '4px' }}>Безопасность</div>
-
-                                <div className="chat-reg-row" style={{ display: 'grid', gridTemplateColumns: window.innerWidth > 600 ? '1fr 1fr' : '1fr', gap: '14px' }}>
-                                    <div className="login-field">
-                                        <label><Lock size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> Пароль *</label>
-                                        <input
-                                            type="password"
-                                            name="password"
-                                            value={formData.password}
-                                            onChange={handleInputChange}
-                                            required
-                                            placeholder="Не менее 6 символов"
-                                            autoComplete="new-password"
-                                        />
-                                    </div>
-                                    <div className="login-field">
-                                        <label><Lock size={16} style={{ marginRight: '6px', color: 'var(--primary)' }} /> Повторите пароль *</label>
-                                        <input
-                                            type="password"
-                                            name="confirmPassword"
-                                            value={formData.confirmPassword}
-                                            onChange={handleInputChange}
-                                            required
-                                            placeholder="Повторите пароль"
-                                            autoComplete="new-password"
-                                        />
-                                    </div>
-                                </div>
-
-                                <button type="submit" className="login-button" disabled={loading} style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                                    {loading ? <Loader2 className="spin" size={20} /> : <Send size={20} />}
-                                    {loading ? 'Регистрация...' : 'Зарегистрироваться'}
-                                </button>
-                            </form>
-
-                            <div className="login-help" style={{ textAlign: 'center', marginTop: '24px', display: 'flex', justifyContent: 'center' }}>
-                                <Link to="/login" className="register-link" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                                    <ArrowLeft size={16} /> Уже есть аккаунт? Войти
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </main>
-        </>
-    );
-};
-
-export default ChatRegistrationPage;
+    return <><Navbar /><main className={'access-page' + (isNatureStyle ? ' access-page--dark' : '')}><div className="access-wrap access-register"><div className="access-intro"><span className="access-kicker">CURATIOPHARM / ДЛЯ ОРГАНИЗАЦИЙ</span><h1>Начнём<br /><em>с знакомства.</em></h1><p>Заявка для аптек, клиник и других организаций. После проверки реквизитов откроем доступ к рабочему кабинету.</p><ol className="access-steps"><li><b>01</b> Заполните данные организации</li><li><b>02</b> Дождитесь проверки заявки</li><li><b>03</b> Войдите в свой кабинет</li></ol><Link to="/cooperation">Условия сотрудничества <ArrowRight size={15} /></Link></div>
+        <div className="access-card"><div className="access-card-top"><span>Curatio<span>Pharm</span></span><Building2 size={21} /></div>{accepted ? <div className="access-success"><Check size={34} /><h2>Заявка получена.</h2><p>Если реквизиты подходят для новой регистрации, заявка передана на проверку. Для уже зарегистрированной организации свяжитесь с отделом продаж.</p><Link className="access-button" to="/login">Ко входу <ArrowRight size={17} /></Link><Link to="/contacts">Контакты CuratioPharm</Link></div> : <><h2>Заявка на доступ.</h2><p className="access-subtitle">Реквизиты организации и контактное лицо.</p><form onSubmit={submit}>
+            <div className="access-field"><label htmlFor="reg-company">Организация *</label><input id="reg-company" name="companyName" autoComplete="organization" maxLength="200" required value={form.companyName} onChange={change} /></div>
+            <div className="access-field"><label htmlFor="reg-inn">ИНН организации · 9 цифр *</label><input id="reg-inn" name="inn" inputMode="numeric" pattern="[0-9]{9}" maxLength="9" minLength="9" required value={form.inn} onChange={change} /></div>
+            <div className="access-field"><label htmlFor="reg-name">Контактное лицо *</label><input id="reg-name" name="fullName" autoComplete="name" maxLength="160" required value={form.fullName} onChange={change} /></div>
+            <div className="access-field"><label htmlFor="reg-username">Логин · 3–64 символа *</label><input id="reg-username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,63}" minLength="3" maxLength="64" required value={form.username} onChange={change} /><p className="access-help">Латинские буквы, цифры, точка, дефис и подчёркивание. Регистр не имеет значения.</p></div>
+            <div className="access-row"><div className="access-field"><label htmlFor="reg-email">Рабочий email · необязательно</label><input id="reg-email" name="email" type="email" autoComplete="email" maxLength="254" value={form.email} onChange={change} /></div><div className="access-field"><label htmlFor="reg-phone">Телефон *</label><input id="reg-phone" name="phone" type="tel" autoComplete="tel" maxLength="32" required value={form.phone} onChange={change} /></div></div>
+            <div className="access-field"><label htmlFor="reg-address">Адрес организации</label><input id="reg-address" name="address" autoComplete="street-address" maxLength="500" value={form.address} onChange={change} /></div>
+            <div className="access-row"><div className="access-field"><label htmlFor="reg-password">Пароль · от 12 символов *</label><input id="reg-password" name="password" type="password" autoComplete="new-password" minLength="12" maxLength="128" required value={form.password} onChange={change} /></div><div className="access-field"><label htmlFor="reg-confirm">Повторите пароль *</label><input id="reg-confirm" name="confirm" type="password" autoComplete="new-password" minLength="12" maxLength="128" required value={form.confirm} onChange={change} /></div></div>
+            {error && <p className="access-error" role="alert">{error}</p>}
+            <button className="access-button" type="submit" disabled={busy}>{busy ? <><LoaderCircle size={17} className="access-spin" /> Передаём заявку…</> : <>Подать заявку <ArrowRight size={17} /></>}</button><p className="access-help">Регистрация не открывает доступ автоматически. Организацию проверяет сотрудник CuratioPharm.</p>
+        </form><div className="access-card-footer"><span>Уже есть доступ?</span><Link to="/login">Войти <ArrowRight size={14} /></Link></div></>}</div>
+    </div></main></>;
+}

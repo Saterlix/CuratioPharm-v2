@@ -1,0 +1,22 @@
+.ma-company { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; padding:1.25rem; margin:0 0 1.5rem; border:1px solid var(--ac-line,#d4e5df); border-radius:16px; background:var(--ac-card,#fff); color:inherit; }
+.ma-company-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:13px; background:rgba(16,185,129,.1); color:var(--ac-accent,#087e63); }
+.ma-company-main { flex:1; min-width:0; }
+.ma-company label,.ma-access-form label,.ma-user-select { display:grid; gap:.5rem; font-size:.875rem; }
+.ma-company-main p { margin:.35rem 0 0; font-size:.875rem; opacity:.75; }
+.ma-select-wrap { position:relative; max-width:100%; }
+.ma-select-wrap svg { position:absolute; right:.75rem; top:50%; transform:translateY(-50%); pointer-events:none; }
+.ma-company select,.ma-access-form select,.ma-user-select select { width:100%; min-height:46px; font:inherit; color:inherit; background:var(--ac-paper,#f7faf9); border:1px solid var(--ac-line,#d4e5df); border-radius:8px; padding:.7rem 2rem .7rem .8rem; }
+.ma-company select { appearance:none; font-size:1rem; font-weight:650; }
+.ma-role { display:flex; align-items:center; gap:.5rem; padding:.6rem .8rem; border:1px solid var(--ac-line,#d4e5df); border-radius:30px; font-size:.875rem; }
+.ma-admin { margin-top:1.5rem; }
+.ma-admin-heading { display:flex; align-items:flex-start; gap:.8rem; margin-bottom:1.5rem; }
+.ma-admin-heading h2 { margin-top:0; }
+.ma-user-select { max-width:600px; }
+.ma-member-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.8rem; margin:1.25rem 0; }
+.ma-member-item { display:grid; gap:.5rem; text-align:left; font:inherit; padding:1rem; color:inherit; background:transparent; border:1px solid var(--ac-line,#d4e5df); border-radius:12px; cursor:pointer; }
+.ma-member-item span { font-size:.875rem; }.ma-member-item small { font-size:.8125rem; opacity:.75; }
+.ma-access-form { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.5rem; }
+.ma-access-help { grid-column:1/-1; font-size:.875rem; line-height:1.7; margin:0; }
+.ma-access-form .access-button { width:fit-content; padding:.8rem 1.5rem; }
+.ma-company :focus-visible,.ma-admin :focus-visible { outline:2px solid var(--ac-accent,#087e63); outline-offset:3px; }
+@media(max-width:600px) { .ma-company { gap:.75rem; padding:1rem; }.ma-company-icon { display:none; }.ma-company-main { flex-basis:100%; }.ma-role { font-size:.8125rem; }.ma-access-form { grid-template-columns:1fr; }.ma-access-form .access-button { width:100%; } }

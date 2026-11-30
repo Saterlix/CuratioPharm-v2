@@ -1,16 +1,47 @@
-# React + Vite
+# CuratioPharm — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Актуальный интерфейс сайта и B2B-кабинета CuratioPharm, снимок от 30 ноября 2026 года.
+Эта ветка содержит только frontend. Go backend, PostgreSQL, Sites Worker/relay, серверные настройки и секреты сюда не входят.
 
-Currently, two official plugins are available:
+## Что внутри
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Публичные страницы: главная, о компании, продукция, доставка, сотрудничество и контакты.
+- Карта доставки, светлая/тёмная темы и анимации.
+- Вход, регистрация, приглашения, кабинет партнёра и административный интерфейс.
+- Каталог, спецификации, аналитика, заказы/резервы, остатки аптек, договоры, сотрудники и финансовые экраны.
 
-## React Compiler
+Наличие экрана не означает промышленную готовность соответствующего бизнес-процесса. Оплаты, документы и часть операций MVP демонстрационные; реальные ЭЦП, эквайринг и промышленный обмен с 1С не входят в эту frontend-передачу.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Локальный запуск
 
-## Expanding the ESLint configuration
+Нужны Node.js >=22.12.0 и npm. Зафиксированные версии зависимостей находятся в `package-lock.json`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```powershell
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Откройте `http://127.0.0.1:5174`. Зависимости устанавливаются один раз либо после обновления lock-файла.
+
+## Подключение backend
+
+Кабинет использует Go API `/api/v1` и серверные cookie-сессии. Во время разработки Vite проксирует `/api` на `http://127.0.0.1:5014` (см. `vite.config.js`). Backend нужно запустить отдельно: в этом репозитории его нет.
+
+Без API можно просмотреть публичный интерфейс, но вход, приватный каталог, заказы и финансовые данные не заработают. Действующие пароли и база не включены. Они не должны попадать во frontend.
+
+Для production нужны HTTPS, SPA fallback и reverse proxy `/api/v1` к отдельно развёрнутому backend на том же origin. Vite proxy не переносится в статическую сборку. Публикация только `dist` на GitHub Pages не создаёт backend и не обеспечивает работу кабинета.
+
+`src/services/backend.js` и `b2b-api.js` обслуживают актуальный Go-контракт. В исходниках сохранены некоторые исторические компоненты/клиенты: они не заменяют серверную авторизацию. Активные маршруты проверяйте в `src/App.jsx`.
+
+## Проверки и сборка
+
+```powershell
+npm test
+npm run build
+```
+
+Сборка создаётся в `dist/`, который не коммитится. `npm run preview` позволяет просмотреть сборку и не является production API-прокси.
+
+Основные каталоги: `src/` — интерфейс, `public/` — открытые материалы, `tests/` — регрессионные проверки, `docs/` — заметки по страницам и карте.
+
+Любые `VITE_*` параметры видны браузеру. Пароли, токены Telegram/1С, ключи туннеля и строки подключения к SQL здесь хранить нельзя.

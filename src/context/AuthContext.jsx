@@ -1,172 +1,38 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { authAPI } from '../services/api';
-import { isBackofficeRole, isDeveloperRole } from '../utils/roles';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { backend, clearBackendSession } from '../services/backend';
 
-const AuthContext = createContext();
-
-const needsPasswordChange = (user) =>
-    Boolean(user?.must_change_password || user?.mustChangePassword);
-
-export const useAuth = () => {
-    return useContext(AuthContext);
-};
-
+const AuthContext = createContext(null);
+export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [isAdmin, setIsAdmin] = useState(false);
-    const [isDeveloper, setIsDeveloper] = useState(false);
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [mustChangePassword, setMustChangePassword] = useState(false);
-
-    // Check if user is already logged in on mount
+    const [error, setError] = useState('');
     useEffect(() => {
-        const checkAuth = async () => {
-            const token = localStorage.getItem('token');
-            if (token) {
-                try {
-                    const isValid = await authAPI.verifyToken();
-                    if (isValid) {
-                        const storedUser = authAPI.getStoredUser();
-                        setIsAuthenticated(true);
-                        setUser(storedUser);
-                        setIsAdmin(isBackofficeRole(storedUser?.role));
-                        setIsDeveloper(isDeveloperRole(storedUser?.role));
-                        setMustChangePassword(needsPasswordChange(storedUser));
-                    } else {
-                        authAPI.logout();
-                    }
-                } catch (err) {
-                    console.error('Auth check failed:', err);
-                    // Don't logout on network errors — keep stored session
-                    const storedUser = authAPI.getStoredUser();
-                    if (storedUser) {
-                        setIsAuthenticated(true);
-                        setUser(storedUser);
-                        setIsAdmin(isBackofficeRole(storedUser?.role));
-                        setIsDeveloper(isDeveloperRole(storedUser?.role));
-                        setMustChangePassword(needsPasswordChange(storedUser));
-                    }
-                }
-            }
-            setLoading(false);
-        };
-        checkAuth();
+        const controller = new AbortController();
+        const endSession = () => setUser(null);
+        window.addEventListener('curatio-session-ended', endSession);
+        const companyChanged = () => window.location.reload();
+        window.addEventListener('curatio-company-changed', companyChanged);
+        ['token', 'user', 'isAdmin', 'cp_reg_session'].forEach(key => localStorage.removeItem(key));
+        backend('/auth/session', { signal: controller.signal }).then(data => setUser(data.user)).catch(err => {
+            if (err.status === 401 && window.Telegram?.WebApp?.initData) { return backend('/auth/telegram', { method: 'POST', body: { initData: window.Telegram.WebApp.initData }, signal: controller.signal }).then(data => { window.Telegram.WebApp.ready(); setUser(data.user); }).catch(e => { if (e.name !== 'AbortError') setError(e.message); }); }
+            if (err.name !== 'AbortError' && err.status !== 401) setError('Не удалось проверить сессию. Повторите вход.');
+        }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+        return () => { controller.abort(); window.removeEventListener('curatio-session-ended', endSession); window.removeEventListener('curatio-company-changed', companyChanged); };
     }, []);
-
-    // Partner login
-    const login = async (loginStr, password) => {
-        setError(null);
-        try {
-            const data = await authAPI.login(loginStr, password);
-            setIsAuthenticated(true);
-            setUser(data.user);
-            setIsAdmin(isBackofficeRole(data.user.role));
-            setIsDeveloper(isDeveloperRole(data.user.role));
-            setMustChangePassword(needsPasswordChange(data.user));
-            return { success: true, must_change_password: needsPasswordChange(data.user), user: data.user };
-        } catch (err) {
-            setError(err.message);
-            return { success: false, error: err.message };
-        }
+    const login = async (login, password) => {
+        setError('');
+        try { const data = await backend('/auth/login', { method: 'POST', body: { login, password } }); setUser(data.user); return { success: true, user: data.user }; }
+        catch (err) { setError(err.message); return { success: false, error: err.message }; }
     };
-
-    // OTP login
-    const loginOtp = async (code) => {
-        setError(null);
-        try {
-            const data = await authAPI.loginOtp(code);
-            setIsAuthenticated(true);
-            setUser(data.user);
-            setIsAdmin(isBackofficeRole(data.user.role));
-            setIsDeveloper(isDeveloperRole(data.user.role));
-            setMustChangePassword(true); // OTP always requires password change
-            return { success: true, must_change_password: true, user: data.user };
-        } catch (err) {
-            setError(err.message);
-            return { success: false, error: err.message };
-        }
+    const logout = async () => {
+        try { await backend('/auth/logout', { method: 'POST', body: {} }); }
+        catch (err) { if (err.status !== 401) { setError(err.message); return { success: false, error: err.message }; } }
+        clearBackendSession(); setUser(null); return { success: true };
     };
-
-    // Change password (after OTP)
-    const changePassword = async (newPassword) => {
-        setError(null);
-        try {
-            const data = await authAPI.changePassword(newPassword);
-            setMustChangePassword(false);
-            // Update user object
-            setUser(prev => ({ ...(data.user || prev), must_change_password: false, mustChangePassword: false }));
-            return { success: true, user: data.user };
-        } catch (err) {
-            setError(err.message);
-            return { success: false, error: err.message };
-        }
+    const changePassword = async (currentPassword, newPassword) => {
+        try { await backend('/auth/password', { method: 'POST', body: { currentPassword, newPassword } }); clearBackendSession(); setUser(null); return { success: true }; }
+        catch (err) { return { success: false, error: err.message }; }
     };
-
-    // Admin login
-    const adminLogin = async (loginStr, password, adminKey) => {
-        setError(null);
-        try {
-            const data = await authAPI.adminLogin(loginStr, password, adminKey);
-            setIsAuthenticated(true);
-            setUser(data.user);
-            setIsAdmin(isBackofficeRole(data.user.role));
-            setIsDeveloper(isDeveloperRole(data.user.role));
-            setMustChangePassword(needsPasswordChange(data.user));
-            return { success: true, user: data.user };
-        } catch (err) {
-            setError(err.message);
-            return { success: false, error: err.message };
-        }
-    };
-
-    // Logout
-    const logout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        localStorage.removeItem('isAdmin');
-        setIsAuthenticated(false);
-        setUser(null);
-        setIsAdmin(false);
-        setIsDeveloper(false);
-        setMustChangePassword(false);
-        setError(null);
-    };
-
-    // Register request
-    const registerRequest = async (companyName, contactPerson, phone, email) => {
-        setError(null);
-        try {
-            const data = await authAPI.registerRequest(companyName, contactPerson, phone, email);
-            return { success: true, message: data.message };
-        } catch (err) {
-            setError(err.message);
-            return { success: false, error: err.message };
-        }
-    };
-
-    const value = {
-        isAuthenticated,
-        isAdmin,
-        isDeveloper,
-        user,
-        loading,
-        error,
-        mustChangePassword,
-        login,
-        loginOtp,
-        changePassword,
-        adminLogin,
-        logout,
-        registerRequest
-    };
-
-    return (
-        <AuthContext.Provider value={value}>
-            {children}
-        </AuthContext.Provider>
-    );
+    return <AuthContext.Provider value={{ user, loading, error, isAuthenticated: Boolean(user), isAdmin: user?.role === 'admin', isDeveloper: false, mustChangePassword: false, login, logout, changePassword }}>{children}</AuthContext.Provider>;
 };
-
-export default AuthContext;

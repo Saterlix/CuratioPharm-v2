@@ -7,17 +7,18 @@ const StyleToggle = () => {
 
     return (
         <div className={`style-toggle-wrap ${isNatureStyle ? 'on' : 'off'}`}>
-            {/* Glow ring when active */}
-            {isNatureStyle && <div className="st-glow-ring" />}
 
             <button
+                type="button"
                 className="style-toggle-btn"
                 onClick={toggle}
-                title={isNatureStyle ? 'Выключить тёмный стиль' : 'Включить тёмный стиль'}
-                aria-label="Переключить стиль страниц"
+                title={isNatureStyle ? 'Включить светлую тему' : 'Включить тёмную тему'}
+                aria-label="Тёмная тема"
+                role="switch"
+                aria-checked={isNatureStyle}
             >
                 {/* Icon */}
-                <span className="st-icon">
+                <span className="st-icon" aria-hidden="true">
                     {isNatureStyle ? (
                         /* Moon / dark */
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -33,13 +34,13 @@ const StyleToggle = () => {
                 </span>
 
                 {/* Track */}
-                <span className="st-track">
+                <span className="st-track" aria-hidden="true">
                     <span className="st-thumb" />
                 </span>
 
                 {/* Text */}
                 <span className="st-text">
-                    {isNatureStyle ? 'Тёмный' : 'Светлый'}
+                    {isNatureStyle ? 'Тёмная' : 'Светлая'}
                 </span>
             </button>
         </div>
